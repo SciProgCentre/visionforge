@@ -8,7 +8,7 @@ import space.kscience.dataforge.meta.invoke
 import space.kscience.plotly.Plotly
 import space.kscience.plotly.layout
 import space.kscience.plotly.models.geo.LocationMode
-import space.kscience.plotly.models.geo.choroplethMapBox
+import space.kscience.plotly.models.geo.choroplethmap
 import space.kscience.plotly.models.geo.json.GeoJsonFeatureCollection
 import space.kscience.plotly.models.geo.json.combine
 import space.kscience.plotly.models.geo.openStreetMap
@@ -17,6 +17,7 @@ import space.kscience.visionforge.plotly.serveSinglePage
 import space.kscience.visionforge.server.openInBrowser
 import java.net.URI
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 suspend fun main() {
 
@@ -32,7 +33,7 @@ suspend fun main() {
 
     val server = Plotly.serveSinglePage {
         plot {
-            choroplethMapBox {
+            choroplethmap {
                 geoJsonFeatures(features)
                 //Switch to geojson-id mode
                 locationmode = LocationMode.`geojson-id`
@@ -52,7 +53,7 @@ suspend fun main() {
                 z.numbers = features.map { Random.nextDouble(1.0, 10.0) }
                 this@serveSinglePage.context.launch {
                     while (isActive) {
-                        delay(300)
+                        delay(300.milliseconds)
                         z.numbers = features.map { Random.nextDouble(1.0, 10.0) }
                     }
                 }

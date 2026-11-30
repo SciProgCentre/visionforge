@@ -1,9 +1,9 @@
 package space.kscience.plotly.models.geo
 
 import space.kscience.dataforge.meta.*
-import space.kscience.plotly.Plot
 import space.kscience.plotly.models.Layout
 
+@Deprecated("Use GeoMap instead in Plotly 4", ReplaceWith("GeoMap", "space.kscience.plotly.models.geo.GeoMap"))
 public class GeoMapBox : Scheme() {
     /**
      * Sets the mapbox access token to be used for this mapbox map. Alternatively, the mapbox access token can be set
@@ -52,19 +52,24 @@ public class GeoMapBox : Scheme() {
     public companion object : SchemeSpec<GeoMapBox>(::GeoMapBox)
 }
 
+@Deprecated("Use GeoMap.useOpenStreetMap instead in Plotly 4", ReplaceWith("useOpenStreetMap()"))
 public fun GeoMapBox.useOpenStreetMap() {
     style = "open-street-map".asValue()
 }
 
+@Deprecated("Use GeoMap.center instead in Plotly 4")
+public fun GeoMapBox.center(block: MapCoordinates.() -> Unit) {
+    center.apply(block)
+}
+
+@Deprecated("Use Layout.map instead in Plotly 4", ReplaceWith("map"))
 public var Layout.mapbox: GeoMapBox
     get() = GeoMapBox.write(meta.getOrCreate("mapbox"))
     set(value) {
         meta["mapbox"] = value.meta
     }
 
-public fun Plot.openStreetMap(block: GeoMapBox.() -> Unit) {
-    layout.mapbox {
-        useOpenStreetMap()
-        block()
-    }
+@Deprecated("Use Layout.map instead in Plotly 4", ReplaceWith("map(block)"))
+public fun Layout.mapbox(block: GeoMapBox.() -> Unit) {
+    mapbox.apply(block)
 }

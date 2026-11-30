@@ -4,7 +4,7 @@ plugins {
     `maven-publish`
 }
 
-val plotlyVersion = "2.35.3"
+val plotlyVersion = "4.1.1"
 
 kscience {
     fullStack(bundleName = "js/plotly-kt.js")

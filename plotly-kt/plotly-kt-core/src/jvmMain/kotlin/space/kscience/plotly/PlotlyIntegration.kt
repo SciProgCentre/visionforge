@@ -65,6 +65,7 @@ public class PlotlyIntegration : JupyterIntegration() {
         import(
             "space.kscience.plotly.*",
             "space.kscience.plotly.models.*",
+            "space.kscience.plotly.models.geo.*",
             "space.kscience.dataforge.meta.*",
             "kotlinx.html.*"
         )

@@ -8,9 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Support for Plotly.js 4.x runtime and CDN.
+- MapLibre-based geo mapping schemes: `GeoMap` (`layout.map`), `ScatterMap` (`scattermap`), and `ChoroplethMap` (`choroplethmap`).
+- Migration guide `docs/migration-to-plotly-4.md`.
+- Expanded `PlotlyEventListenerType` and `PlotlyEventPoint` properties.
+
 ### Changed
 
+- Bumped Plotly.js version to 4.0.0 and updated CDN links.
+- Updated Jupyter integration and static HTML exporters for Plotly 4.
+
 ### Deprecated
+
+- Deprecated `GeoMapBox` (`layout.mapbox`), `ScatterMapBox` (`scattermapbox`), and `ChoroplethMapBox` (`choroplethmapbox`) in favor of MapLibre equivalents (`layout.map`, `scattermap`, `choroplethmap`).
 
 ### Removed
 

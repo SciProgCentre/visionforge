@@ -150,8 +150,12 @@ public fun PlotlyElement.on(eventType: PlotlyEventListenerType, block: MouseEven
             PlotlyEventPoint(
                 curveNumber = it.curveNumber as Int,
                 pointNumber = it.pointNumber as? Int,
-                x = Value.of(it.x),
-                y = Value.of(it.y),
+                pointIndex = it.pointIndex as? Int,
+                x = (it.x as Any?)?.let { v -> Value.of(v) },
+                y = (it.y as Any?)?.let { v -> Value.of(v) },
+                z = (it.z as Any?)?.let { v -> Value.of(v) },
+                lat = (it.lat as Any?)?.let { v -> Value.of(v) },
+                lon = (it.lon as Any?)?.let { v -> Value.of(v) },
                 data = Json.decodeFromDynamic(it.data)
             )
         })

@@ -12,7 +12,6 @@ repositories {
 
 kotlin {
     jvm()
-    jvmToolchain(21)
     sourceSets {
         jvmMain {
             dependencies {

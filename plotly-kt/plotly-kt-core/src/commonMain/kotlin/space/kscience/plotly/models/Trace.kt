@@ -67,8 +67,12 @@ public enum class TraceType {
     // Maps
     scattergeo,
     choropleth,
+    @Deprecated("Use scattermap instead in Plotly 4", ReplaceWith("scattermap"))
     scattermapbox,
-    choroplethmapbox
+    @Deprecated("Use choroplethmap instead in Plotly 4", ReplaceWith("choroplethmap"))
+    choroplethmapbox,
+    scattermap,
+    choroplethmap
     // Specialized
 }
 
