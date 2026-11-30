@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ternary phase diagram schemes: `ScatterTernary` (`scatterternary`) and `layout.ternary`.
 - Smith RF chart schemes: `ScatterSmith` (`scattersmith`) and `layout.smith`.
 - Multi-dimensional exploratory data analysis models: `ParCoords` (`parcoords`), `ParCats` (`parcats`), and `Splom` (`splom`).
+- 3D trace models and subplot schemes: `Scatter3D` (`scatter3d`), `Surface` (`surface`), `Mesh3D` (`mesh3d`), `Cone` (`cone`), `Streamtube` (`streamtube`), `Volume` (`volume`), `Isosurface` (`isosurface`), and `Scene` (`layout.scene`).
+- Runnable examples for all 3D plots in `plotly-kt/examples/src/main/kotlin/plots3d/` (`scatter3d`, `surface3d`, `mesh3d`, `cone3d`, `streamtube3d`, `volume3d`, `isosurface3d`, `scene3d`).
 - Comprehensive in-code KDocs for all new Plotly models and parameters.
 - Modular feature documentation guides under `docs/features/` with code examples for basic charts, geo maps, hierarchical/flow diagrams, specialized scientific coordinates, financial/KPI metrics, and layout controls.
 - Migration guide `docs/migration-to-plotly-4.md`.

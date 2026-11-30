@@ -22,6 +22,7 @@ See [original library samples](https://plotly.com/javascript/) to understand cap
 * [Geospatial & MapLibre Maps](./docs/features/geo-maps.md): Open MapLibre tile maps (`layout.map`), `scattermap`, `choroplethmap`, `densitymap`, Geo projections.
 * [Hierarchical & Flow Diagrams](./docs/features/hierarchical-and-flow.md): Treemap, Sunburst, Icicle, Sankey, Funnel.
 * [Specialized Scientific Coordinates & EDA](./docs/features/specialized-scientific.md): Polar/Radar, Ternary, Smith charts, Parallel Coordinates (`parcoords`), Parallel Categories (`parcats`), Scatter Plot Matrix (`splom`).
+* [3D Charts & Volumetric Fields](./docs/features/3d-charts.md): 3D Scatter (`scatter3d`), Surface (`surface`), Mesh (`mesh3d`), Cone (`cone`), Streamtube (`streamtube`), Volume (`volume`), Isosurface (`isosurface`), and 3D subplots (`scene`).
 * [Financial & KPI Metrics](./docs/features/financial-and-kpi.md): Candlestick, Waterfall variance, Indicator & Gauges.
 * [Layout & Interactive Controls](./docs/features/layout-and-controls.md): Subplot grids, Update menus & buttons, Sliders & animations, ModeBar, Templates.
 

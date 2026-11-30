@@ -6,6 +6,7 @@ import space.kscience.dataforge.meta.ListValue
 import space.kscience.dataforge.meta.ObservableMutableMeta
 import space.kscience.plotly.models.*
 import space.kscience.plotly.models.geo.*
+import space.kscience.plotly.models.plots3d.*
 import space.kscience.plotly.models.polar.barpolar
 import space.kscience.plotly.models.polar.polar
 import space.kscience.plotly.models.polar.scatterpolar
@@ -295,5 +296,126 @@ class PlotSerializationTest {
         assertTrue(layout?.get("polar")?.jsonObject?.get("sector") is JsonArray)
         assertEquals(100, layout?.get("ternary")?.jsonObject?.get("sum")?.toString()?.toIntOrNull())
         assertTrue(layout?.containsKey("smith") == true)
+    }
+
+    // LLM generated code: serialization tests for 3D models (Scatter3D, Surface, Mesh3D, Cone, Streamtube, Volume, Isosurface, and Scene)
+    @Test
+    fun plots3DModelsSerialization() {
+        val plot = Plotly.plot {
+            scatter3d {
+                x(1, 2, 3)
+                y(2, 3, 4)
+                z(3, 4, 5)
+                mode = ScatterMode.`lines+markers`
+                projection {
+                    x { show = true }
+                    z { show = true }
+                }
+            }
+            surface {
+                z.set(listOf(listOf(1, 2), listOf(3, 4)))
+                contours {
+                    z {
+                        show = true
+                        project { z = true }
+                    }
+                }
+            }
+            mesh3d {
+                x(0, 1, 2, 0)
+                y(0, 0, 1, 2)
+                z(0, 1, 0, 1)
+                i(0, 0)
+                j(1, 2)
+                k(2, 3)
+                intensity(0.1, 0.2, 0.3, 0.4)
+            }
+            cone {
+                x(1)
+                y(2)
+                z(3)
+                u(1)
+                v(0)
+                w(0)
+                sizemode = ConeSizeMode.scaled
+                anchor = ConeAnchor.tail
+            }
+            streamtube {
+                x(0, 1)
+                y(0, 1)
+                z(0, 1)
+                u(1, 2)
+                v(2, 3)
+                w(3, 4)
+                starts {
+                    x.set(listOf(0))
+                    y.set(listOf(0))
+                    z.set(listOf(0))
+                }
+            }
+            volume {
+                x(0, 1)
+                y(0, 1)
+                z(0, 1)
+                values(1, 2, 3, 4, 5, 6, 7, 8)
+                isomin = 1.0
+                isomax = 8.0
+                surface {
+                    show = true
+                    count = 4
+                }
+                spaceframe {
+                    show = true
+                }
+            }
+            isoSurface {
+                x(0, 1)
+                y(0, 1)
+                z(0, 1)
+                values(1, 2, 3, 4, 5, 6, 7, 8)
+                isomin = 2.0
+                isomax = 6.0
+                surface {
+                    show = true
+                    pattern = "all"
+                }
+            }
+            layout {
+                scene {
+                    aspectmode = SceneAspectMode.cube
+                    camera {
+                        eye {
+                            set(1.5, 1.5, 1.5)
+                        }
+                    }
+                    xaxis {
+                        title = "X Axis"
+                        showbackground = true
+                    }
+                    yaxis {
+                        title = "Y Axis"
+                    }
+                    zaxis {
+                        title = "Z Axis"
+                    }
+                }
+            }
+        }
+
+        val json = plot.toJson()
+        val data = json["data"]
+        assertTrue(data is JsonArray)
+        assertEquals(7, data.size)
+        val types = data.map { it.jsonObject["type"]?.toString()?.trim('"') }
+        assertEquals(
+            listOf("scatter3d", "surface", "mesh3d", "cone", "streamtube", "volume", "isosurface"),
+            types
+        )
+
+        val layout = json["layout"]?.jsonObject
+        val scene = layout?.get("scene")?.jsonObject
+        assertEquals("cube", scene?.get("aspectmode")?.toString()?.trim('"'))
+        assertEquals("1.5", scene?.get("camera")?.jsonObject?.get("eye")?.jsonObject?.get("x")?.toString()?.trim('"'))
+        assertEquals("true", scene?.get("xaxis")?.jsonObject?.get("showbackground")?.toString()?.trim('"'))
     }
 }

@@ -66,22 +66,11 @@ public enum class TraceType {
 
     // 3D
     scatter3d,
-
     surface,
-
-    @UnsupportedPlotlyAPI
     mesh3d,
-
-    @UnsupportedPlotlyAPI
     cone,
-
-    @UnsupportedPlotlyAPI
     streamtube,
-
-    @UnsupportedPlotlyAPI
     volume,
-
-    @UnsupportedPlotlyAPI
     isosurface,
 
     // Maps
