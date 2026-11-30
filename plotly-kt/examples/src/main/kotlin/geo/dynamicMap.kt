@@ -8,7 +8,7 @@ import space.kscience.dataforge.meta.invoke
 import space.kscience.plotly.Plotly
 import space.kscience.plotly.layout
 import space.kscience.plotly.models.geo.LocationMode
-import space.kscience.plotly.models.geo.choroplethmap
+import space.kscience.plotly.models.geo.choroplethMap
 import space.kscience.plotly.models.geo.json.GeoJsonFeatureCollection
 import space.kscience.plotly.models.geo.json.combine
 import space.kscience.plotly.models.geo.openStreetMap
@@ -33,7 +33,7 @@ suspend fun main() {
 
     val server = Plotly.serveSinglePage {
         plot {
-            choroplethmap {
+            choroplethMap {
                 geoJsonFeatures(features)
                 //Switch to geojson-id mode
                 locationmode = LocationMode.`geojson-id`

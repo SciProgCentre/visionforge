@@ -9,7 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support for Plotly.js 4.x runtime and CDN.
-- MapLibre-based geo mapping schemes: `GeoMap` (`layout.map`), `ScatterMap` (`scattermap`), and `ChoroplethMap` (`choroplethmap`).
+- MapLibre-based geo mapping schemes: `GeoMap` (`layout.map`), `ScatterMap` (`scattermap`), `ChoroplethMap` (`choroplethmap`), and `DensityMap` (`densitymap`).
+- Hierarchical and flow trace models: `Sankey` (`sankey`), `Treemap` (`treemap`), `Sunburst` (`sunburst`), and `Icicle` (`icicle`).
+- Financial and KPI trace models: `Indicator` (`indicator`), `Waterfall` (`waterfall`), `Funnel` (`funnel`), and `FunnelArea` (`funnelarea`).
+- Interactive layout controls: `layout.grid`, `layout.updatemenu`, `layout.slider`, `layout.uniformtext`, `layout.modebar`, and `layout.template`.
+- Polar and radar plotting schemes: `ScatterPolar` (`scatterpolar`, `scatterpolargl`), `BarPolar` (`barpolar`), and `layout.polar`.
+- Ternary phase diagram schemes: `ScatterTernary` (`scatterternary`) and `layout.ternary`.
+- Smith RF chart schemes: `ScatterSmith` (`scattersmith`) and `layout.smith`.
+- Multi-dimensional exploratory data analysis models: `ParCoords` (`parcoords`), `ParCats` (`parcats`), and `Splom` (`splom`).
+- Comprehensive in-code KDocs for all new Plotly models and parameters.
+- Modular feature documentation guides under `docs/features/` with code examples for basic charts, geo maps, hierarchical/flow diagrams, specialized scientific coordinates, financial/KPI metrics, and layout controls.
 - Migration guide `docs/migration-to-plotly-4.md`.
 - Expanded `PlotlyEventListenerType` and `PlotlyEventPoint` properties.
 
@@ -20,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- Deprecated `GeoMapBox` (`layout.mapbox`), `ScatterMapBox` (`scattermapbox`), and `ChoroplethMapBox` (`choroplethmapbox`) in favor of MapLibre equivalents (`layout.map`, `scattermap`, `choroplethmap`).
+- Deprecated `GeoMapBox` (`layout.mapbox`), `ScatterMapBox` (`scattermapbox`), `ChoroplethMapBox` (`choroplethmapbox`), and `DensityMapBox` (`densitymapbox`) in favor of MapLibre equivalents (`layout.map`, `scattermap`, `choroplethmap`, `densitymap`).
 
 ### Removed
 

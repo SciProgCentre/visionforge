@@ -16,7 +16,7 @@ public class ScatterGeo : GeoTrace() {
     public companion object
 }
 
-public inline fun Plot.scattergeo(block: ScatterGeo.() -> Unit): ScatterGeo {
+public inline fun Plot.scatterGeo(block: ScatterGeo.() -> Unit): ScatterGeo {
     val trace = ScatterGeo().apply(block)
     traces(trace)
     return trace

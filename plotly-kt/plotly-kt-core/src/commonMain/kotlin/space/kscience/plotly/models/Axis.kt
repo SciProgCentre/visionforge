@@ -38,7 +38,7 @@ public enum class AxisSide {
 /**
  * Axis scheme
  */
-public class Axis : Scheme() {
+public open class Axis : Scheme() {
     /**
      * Sets the title of this axis.
      */

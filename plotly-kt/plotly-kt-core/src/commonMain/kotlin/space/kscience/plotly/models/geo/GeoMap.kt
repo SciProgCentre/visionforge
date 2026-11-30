@@ -36,28 +36,55 @@ public class GeoMap : Scheme() {
     public companion object : SchemeSpec<GeoMap>(::GeoMap)
 }
 
+/**
+ * Sets the default OpenStreetMap tile style for the map layout.
+ */
 public fun GeoMap.useOpenStreetMap() {
     style = "open-street-map".asValue()
 }
 
+/**
+ * Configures map center coordinates (latitude and longitude).
+ */
 public fun GeoMap.center(block: MapCoordinates.() -> Unit) {
     center.apply(block)
 }
 
+/**
+ * Accesses or configures the primary MapLibre map layout.
+ */
 public var Layout.map: GeoMap
     get() = GeoMap.write(meta.getOrCreate("map"))
     set(value) {
         meta["map"] = value.meta
     }
 
+/**
+ * Configures the primary MapLibre map layout.
+ */
 public fun Layout.map(block: GeoMap.() -> Unit) {
     map.apply(block)
 }
 
+/**
+ * Secondary or numbered map subplot. [index] must be 2 or more.
+ */
+public fun Layout.map(index: Int, block: GeoMap.() -> Unit) {
+    require(index >= 2) { "Secondary map index must be 2 or more" }
+    val mapSpec = GeoMap.write(meta.getOrCreate("map$index"))
+    mapSpec.apply(block)
+}
+
+/**
+ * Configures map layout on a [Plot].
+ */
 public fun Plot.map(block: GeoMap.() -> Unit) {
     layout.map(block)
 }
 
+/**
+ * Configures map layout on a [Plot] with OpenStreetMap base tiles enabled.
+ */
 public fun Plot.openStreetMap(block: GeoMap.() -> Unit) {
     layout.map {
         useOpenStreetMap()
