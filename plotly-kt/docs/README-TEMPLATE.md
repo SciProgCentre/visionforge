@@ -111,10 +111,14 @@ dependencies {
 
 If you do not need the server, then use plotly-kt-core instead.
 
-# Naming
-The library keeps original Plotly API naming wherever it is possible. There are some usability shortcuts, usually provided via kotlin extensions, included in order to simplify user interaction. For example, `text` and `shape` extensions in the top level API.
+# Naming Policy
 
-Keeping the original naming sometimes causes clashes with Kotlin code style. For example enum names are unorthodox.
+The library follows a consistent [Naming Policy](./docs/naming-policy.md):
+* **Properties & Inner Model Functions**: Keep original Plotly.js naming exactly (e.g. `fillcolor`, `showlegend`, `colorscale`).
+* **Classes & Models**: Follow standard Kotlin PascalCase notation (`CandleStick`, `ScatterMap`, `Histogram2D`).
+* **Plot Extensions**: Follow Kotlin camelCase notation (`Plot.candleStick`, `Plot.scatterMap`), with duplicate lowercase aliases (`Plot.candlestick`, `Plot.scattermap`) provided to maintain compatibility with raw JS trace names.
+
+See [Naming Policy Guide](./docs/naming-policy.md) for full details.
 
 # Planned features
 

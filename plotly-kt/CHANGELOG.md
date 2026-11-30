@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Modular feature documentation guides under `docs/features/` with code examples for basic charts, geo maps, hierarchical/flow diagrams, specialized scientific coordinates, financial/KPI metrics, and layout controls.
 - Migration guide `docs/migration-to-plotly-4.md`.
 - Expanded `PlotlyEventListenerType` and `PlotlyEventPoint` properties.
+- Model naming policy and design documentation in `docs/naming-policy.md`.
+- Kotlin camelCase DSL builder extensions and raw JS lowercase compatibility aliases across all trace models (`candleStick`/`candlestick`, `scatterMap`/`scattermap`, `treeMap`/`treemap`, `sunBurst`/`sunburst`, `histogram2D`/`histogram2d`, `scatterPolar`/`scatterpolar`, etc.).
 
 ### Changed
 

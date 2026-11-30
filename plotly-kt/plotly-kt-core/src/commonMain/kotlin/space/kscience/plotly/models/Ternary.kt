@@ -64,6 +64,11 @@ public inline fun Plot.scatterternary(block: ScatterTernary.() -> Unit): Scatter
 }
 
 /**
+ * Adds a [ScatterTernary] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.scatterTernary(block: ScatterTernary.() -> Unit): ScatterTernary = scatterternary(block)
+
+/**
  * Axis configuration for ternary chart vertices (A, B, or C).
  */
 public class TernaryAxis : Axis() {

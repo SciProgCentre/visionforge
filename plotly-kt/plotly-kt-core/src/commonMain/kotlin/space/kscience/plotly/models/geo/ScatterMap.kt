@@ -40,3 +40,8 @@ public inline fun Plot.scatterMap(block: ScatterMap.() -> Unit): ScatterMap {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [ScatterMap] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.scattermap(block: ScatterMap.() -> Unit): ScatterMap = scatterMap(block)

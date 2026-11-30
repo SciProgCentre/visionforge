@@ -91,3 +91,8 @@ public inline fun Plot.candlestick(block: CandleStick.() -> Unit): CandleStick {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [CandleStick] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.candleStick(block: CandleStick.() -> Unit): CandleStick = candlestick(block)

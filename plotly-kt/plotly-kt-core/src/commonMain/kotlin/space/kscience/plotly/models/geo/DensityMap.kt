@@ -52,6 +52,11 @@ public inline fun Plot.densityMap(block: DensityMap.() -> Unit): DensityMap {
     return trace
 }
 
+/**
+ * Adds a [DensityMap] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.densitymap(block: DensityMap.() -> Unit): DensityMap = densityMap(block)
+
 @Deprecated("Use DensityMap instead in Plotly 4", ReplaceWith("DensityMap", "space.kscience.plotly.models.geo.DensityMap"))
 public class DensityMapBox : GeoTrace() {
     init {

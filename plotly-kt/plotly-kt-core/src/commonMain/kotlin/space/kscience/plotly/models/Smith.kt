@@ -50,6 +50,11 @@ public inline fun Plot.scattersmith(block: ScatterSmith.() -> Unit): ScatterSmit
 }
 
 /**
+ * Adds a [ScatterSmith] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.scatterSmith(block: ScatterSmith.() -> Unit): ScatterSmith = scattersmith(block)
+
+/**
  * Real or imaginary axis configuration in a [SmithLayout].
  */
 public class SmithAxis : Axis() {

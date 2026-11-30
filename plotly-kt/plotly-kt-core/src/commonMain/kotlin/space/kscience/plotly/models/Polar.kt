@@ -69,6 +69,11 @@ public inline fun Plot.scatterpolar(block: ScatterPolar.() -> Unit): ScatterPola
 }
 
 /**
+ * Adds a [ScatterPolar] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.scatterPolar(block: ScatterPolar.() -> Unit): ScatterPolar = scatterpolar(block)
+
+/**
  * Adds a WebGL-accelerated [ScatterPolar] trace (`scatterpolargl`) to the plot.
  */
 public inline fun Plot.scatterpolargl(block: ScatterPolar.() -> Unit): ScatterPolar {
@@ -79,6 +84,11 @@ public inline fun Plot.scatterpolargl(block: ScatterPolar.() -> Unit): ScatterPo
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a WebGL-accelerated [ScatterPolar] trace (`scatterpolargl`) to the plot (camelCase alias).
+ */
+public inline fun Plot.scatterPolarGl(block: ScatterPolar.() -> Unit): ScatterPolar = scatterpolargl(block)
 
 /**
  * BarPolar trace for polar bar charts and wind roses.
@@ -131,6 +141,11 @@ public inline fun Plot.barpolar(block: BarPolar.() -> Unit): BarPolar {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [BarPolar] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.barPolar(block: BarPolar.() -> Unit): BarPolar = barpolar(block)
 
 /**
  * Radial axis configuration in a [PolarLayout].

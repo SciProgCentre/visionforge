@@ -24,3 +24,8 @@ public inline fun Plot.choroplethMap(block: ChoroplethMap.() -> Unit): Choroplet
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [ChoroplethMap] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.choroplethmap(block: ChoroplethMap.() -> Unit): ChoroplethMap = choroplethMap(block)

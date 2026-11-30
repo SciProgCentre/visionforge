@@ -21,3 +21,8 @@ public inline fun Plot.scatterGeo(block: ScatterGeo.() -> Unit): ScatterGeo {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [ScatterGeo] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.scattergeo(block: ScatterGeo.() -> Unit): ScatterGeo = scatterGeo(block)

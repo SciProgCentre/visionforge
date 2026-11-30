@@ -150,6 +150,11 @@ public inline fun Plot.parcoords(block: ParCoords.() -> Unit): ParCoords {
 }
 
 /**
+ * Adds a [ParCoords] (Parallel Coordinates) trace to the plot (camelCase alias).
+ */
+public inline fun Plot.parCoords(block: ParCoords.() -> Unit): ParCoords = parcoords(block)
+
+/**
  * Categorical dimension configuration in a parallel categories [ParCats] plot.
  */
 public class ParCatsDimension : Scheme() {
@@ -228,6 +233,11 @@ public inline fun Plot.parcats(block: ParCats.() -> Unit): ParCats {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [ParCats] (Parallel Categories) trace to the plot (camelCase alias).
+ */
+public inline fun Plot.parCats(block: ParCats.() -> Unit): ParCats = parcats(block)
 
 /**
  * Dimension column/variable configuration in a scatter plot matrix [Splom].

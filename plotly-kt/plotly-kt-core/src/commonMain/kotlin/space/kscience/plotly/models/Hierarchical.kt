@@ -158,6 +158,11 @@ public inline fun Plot.treemap(block: Treemap.() -> Unit): Treemap {
 }
 
 /**
+ * Adds a [Treemap] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.treeMap(block: Treemap.() -> Unit): Treemap = treemap(block)
+
+/**
  * Sunburst leaf nodes appearance configuration.
  */
 public class SunburstLeaf : Scheme() {
@@ -241,6 +246,11 @@ public inline fun Plot.sunburst(block: Sunburst.() -> Unit): Sunburst {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [Sunburst] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.sunBurst(block: Sunburst.() -> Unit): Sunburst = sunburst(block)
 
 /**
  * Icicle chart tiling configuration.

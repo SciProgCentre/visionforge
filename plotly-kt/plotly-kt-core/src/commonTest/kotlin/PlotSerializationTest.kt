@@ -7,11 +7,11 @@ import space.kscience.dataforge.meta.ObservableMutableMeta
 import space.kscience.plotly.models.*
 import space.kscience.plotly.models.geo.*
 import space.kscience.plotly.models.plots3d.*
-import space.kscience.plotly.models.polar.barpolar
-import space.kscience.plotly.models.polar.polar
-import space.kscience.plotly.models.polar.scatterpolar
+import space.kscience.plotly.models.polar.*
+import space.kscience.plotly.models.smith.scatterSmith
 import space.kscience.plotly.models.smith.scattersmith
 import space.kscience.plotly.models.smith.smith
+import space.kscience.plotly.models.ternary.scatterTernary
 import space.kscience.plotly.models.ternary.scatterternary
 import space.kscience.plotly.models.ternary.ternary
 import kotlin.test.Test
@@ -417,5 +417,130 @@ class PlotSerializationTest {
         assertEquals("cube", scene?.get("aspectmode")?.toString()?.trim('"'))
         assertEquals("1.5", scene?.get("camera")?.jsonObject?.get("eye")?.jsonObject?.get("x")?.toString()?.trim('"'))
         assertEquals("true", scene?.get("xaxis")?.jsonObject?.get("showbackground")?.toString()?.trim('"'))
+    }
+
+    @Test
+    fun testNamingPolicyDslAliases() {
+        val plot = Plotly.plot {
+            candleStick {
+                open(10, 11)
+                high(12, 13)
+                low(9, 10)
+                close(11, 12)
+            }
+            histogram2D {
+                x(1, 2, 3)
+                y(4, 5, 6)
+            }
+            histogram2DContour {
+                x(1, 2, 3)
+                y(4, 5, 6)
+            }
+            treeMap {
+                labels("Root", "A", "B")
+                parents("", "Root", "Root")
+            }
+            sunBurst {
+                labels("Root", "A", "B")
+                parents("", "Root", "Root")
+            }
+            scatterPolar {
+                r(1, 2)
+                theta(0, 90)
+            }
+            scatterPolarGl {
+                r(1, 2)
+                theta(0, 90)
+            }
+            barPolar {
+                r(1, 2)
+                theta(0, 90)
+            }
+            scatterTernary {
+                a(0.1, 0.2)
+                b(0.3, 0.4)
+                c(0.6, 0.4)
+            }
+            scatterSmith {
+                real(1, 2)
+                imag(0.5, -0.5)
+            }
+            parCoords {
+                dimension {
+                    label = "A"
+                    values(1, 2)
+                }
+            }
+            parCats {
+                dimension {
+                    label = "B"
+                    values("X", "Y")
+                }
+            }
+            funnelarea {
+                values(10, 20)
+            }
+            scattergeo {
+                lat(10, 20)
+                lon(30, 40)
+            }
+            scattergl {
+                x(1, 2)
+                y(3, 4)
+            }
+            heatmapgl {
+                z(listOf(listOf(1, 2), listOf(3, 4)))
+            }
+            scattermap {
+                lat(10, 20)
+                lon(30, 40)
+            }
+            choroplethmap {
+                locations("USA", "CAN")
+                z(10, 20)
+            }
+            densitymap {
+                lat(10, 20)
+                lon(30, 40)
+                z(1, 2)
+            }
+            isosurface {
+                x(0, 1)
+                y(0, 1)
+                z(0, 1)
+                value(1, 2, 3, 4, 5, 6, 7, 8)
+            }
+        }
+
+        val json = plot.toJson()
+        val data = json["data"]
+        assertTrue(data is JsonArray)
+        assertEquals(20, data.size)
+        val types = data.map { it.jsonObject["type"]?.toString()?.trim('"') }
+        assertEquals(
+            listOf(
+                "candlestick",
+                "histogram2d",
+                "histogram2dcontour",
+                "treemap",
+                "sunburst",
+                "scatterpolar",
+                "scatterpolargl",
+                "barpolar",
+                "scatterternary",
+                "scattersmith",
+                "parcoords",
+                "parcats",
+                "funnelarea",
+                "scattergeo",
+                "scattergl",
+                "heatmapgl",
+                "scattermap",
+                "choroplethmap",
+                "densitymap",
+                "isosurface"
+            ),
+            types
+        )
     }
 }

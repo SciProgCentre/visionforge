@@ -64,3 +64,8 @@ public inline fun Plot.funnelArea(block: FunnelArea.() -> Unit): FunnelArea {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [FunnelArea] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.funnelarea(block: FunnelArea.() -> Unit): FunnelArea = funnelArea(block)
