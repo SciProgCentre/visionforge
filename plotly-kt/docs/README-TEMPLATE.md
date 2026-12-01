@@ -1,7 +1,5 @@
 [![JetBrains Research](https://jb.gg/badges/research.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
 [![DOI](https://zenodo.org/badge/186020000.svg)](https://zenodo.org/badge/latestdoi/186020000)
-![Gradle build](https://github.com/mipt-npm/plotly.kt/workflows/Gradle%20build/badge.svg)
-[![Kotlin JS IR supported](https://img.shields.io/badge/Kotlin%2FJS-IR%20supported-yellow)](https://kotl.in/jsirsupported)
 
 ![Plotlykt logo](./docs/logo_text.svg)
 
@@ -16,7 +14,17 @@ The current `$version` version of the library is compatible with kotlin 1.4 with
 
 # TL;DR
 See [examples](./examples/src/main/kotlin).
+See [feature guides](./docs/features) for descriptions and code samples of available chart types and controls.
 See [original library samples](https://plotly.com/javascript/) to understand capabilities.
+
+# Feature Guides
+* [Basic & Statistical Charts](./docs/features/basic-charts.md): Scatter, Line, Bar, Histogram, Box, Violin, Pie, Contour, Heatmap.
+* [Geospatial & MapLibre Maps](./docs/features/geo-maps.md): Open MapLibre tile maps (`layout.map`), `scattermap`, `choroplethmap`, `densitymap`, Geo projections.
+* [Hierarchical & Flow Diagrams](./docs/features/hierarchical-and-flow.md): Treemap, Sunburst, Icicle, Sankey, Funnel.
+* [Specialized Scientific Coordinates & EDA](./docs/features/specialized-scientific.md): Polar/Radar, Ternary, Smith charts, Parallel Coordinates (`parcoords`), Parallel Categories (`parcats`), Scatter Plot Matrix (`splom`).
+* [3D Charts & Volumetric Fields](./docs/features/3d-charts.md): 3D Scatter (`scatter3d`), Surface (`surface`), Mesh (`mesh3d`), Cone (`cone`), Streamtube (`streamtube`), Volume (`volume`), Isosurface (`isosurface`), and 3D subplots (`scene`).
+* [Financial & KPI Metrics](./docs/features/financial-and-kpi.md): Candlestick, Waterfall variance, Indicator & Gauges.
+* [Layout & Interactive Controls](./docs/features/layout-and-controls.md): Subplot grids, Update menus & buttons, Sliders & animations, ModeBar, Templates.
 
 # Description
 
@@ -54,8 +62,8 @@ The examples of the notebooks are shown in [notebooks](./examples/notebooks) dir
 
 ```kotlin
 @file:Repository("https://repo.kotlin.link")
-@file:DependsOn("space.kscience:plotlykt-jupyter:$version")
-//@file:DependsOn("space.kscience:plotlykt-server:$version") // Use this one for sever integration.
+@file:DependsOn("space.kscience:plotly-kt-core:$version")
+//@file:DependsOn("space.kscience:plotly-kt-server:$version") // Use this one for sever integration.
 ```
 
 The module `plotly` allows rendering static plots in Jupyter. Jupyter lab is currently supported. Jupyter notebook (classic) is able to render only `PlotlyPage` objects, so one must convert plots to pages to be able to use notebook (see [demo notebook](./notebooks/plotlykt-demo-classic.ipynb)).
@@ -96,17 +104,21 @@ repositories {
 }
 
 dependencies {
-    implementation("space.kscience:plotlykt-server:$version")
+    implementation("space.kscience:plotly-kt-server:$version")
 }
 ```
 
 
-If you do not need the server, then use plotlykt-core instead.
+If you do not need the server, then use plotly-kt-core instead.
 
-# Naming
-The library keeps original Plotly API naming wherever it is possible. There are some usability shortcuts, usually provided via kotlin extensions, included in order to simplify user interaction. For example, `text` and `shape` extensions in the top level API.
+# Naming Policy
 
-Keeping the original naming sometimes causes clashes with Kotlin code style. For example enum names are unorthodox.
+The library follows a consistent [Naming Policy](./docs/naming-policy.md):
+* **Properties & Inner Model Functions**: Keep original Plotly.js naming exactly (e.g. `fillcolor`, `showlegend`, `colorscale`).
+* **Classes & Models**: Follow standard Kotlin PascalCase notation (`CandleStick`, `ScatterMap`, `Histogram2D`).
+* **Plot Extensions**: Follow Kotlin camelCase notation (`Plot.candleStick`, `Plot.scatterMap`), with duplicate lowercase aliases (`Plot.candlestick`, `Plot.scattermap`) provided to maintain compatibility with raw JS trace names.
+
+See [Naming Policy Guide](./docs/naming-policy.md) for full details.
 
 # Planned features
 

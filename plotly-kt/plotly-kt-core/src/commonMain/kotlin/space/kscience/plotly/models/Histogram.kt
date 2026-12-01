@@ -251,6 +251,11 @@ public inline fun Plot.histogram2d(block: Histogram2D.() -> Unit): Histogram2D {
     return trace
 }
 
+/**
+ * Adds a [Histogram2D] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.histogram2D(block: Histogram2D.() -> Unit): Histogram2D = histogram2d(block)
+
 
 public class Histogram2DContour : Histogram(), ContourSpec {
     init {
@@ -288,3 +293,9 @@ public inline fun Plot.histogram2dcontour(block: Histogram2DContour.() -> Unit):
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [Histogram2DContour] trace to the plot (camelCase alias).
+ */
+public inline fun Plot.histogram2DContour(block: Histogram2DContour.() -> Unit): Histogram2DContour =
+    histogram2dcontour(block)

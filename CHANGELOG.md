@@ -4,6 +4,9 @@
 
 ### Added
 
+- Support for Plotly 3d plots
+- Support for Plotly.js 4.x runtime, MapLibre geo mapping (`GeoMap`, `ScatterMap`, `ChoroplethMap`), and Plotly 4 migration documentation in `plotly-kt-core`.
+
 ### Changed
 - Replaced explicit null for removing remote properties with `@remove` marker
 

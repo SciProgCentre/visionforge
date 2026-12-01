@@ -4,7 +4,8 @@ plugins{
 
 kscienceProject{
     readme {
-        readmeTemplate = file("docs/templates/README-TEMPLATE.md")
+        maturity = space.kscience.gradle.Maturity.STABLE
     }
 }
+
 

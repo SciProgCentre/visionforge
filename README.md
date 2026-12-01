@@ -68,7 +68,7 @@ To learn more about DataForge, please consult the following URLs:
 
 ### [plotly-kt](plotly-kt)
 >
-> **Maturity**: EXPERIMENTAL
+> **Maturity**: STABLE
 
 ### [visionforge-compose-html](visionforge-compose-html)
 >
@@ -112,6 +112,10 @@ To learn more about DataForge, please consult the following URLs:
 > **Maturity**: EXPERIMENTAL
 
 ### [demo/compose-desktop-demo](demo/compose-desktop-demo)
+>
+> **Maturity**: EXPERIMENTAL
+
+### [demo/factory-demo](demo/factory-demo)
 >
 > **Maturity**: EXPERIMENTAL
 

@@ -527,6 +527,7 @@ external interface Layout {
     var yaxis.title: String
     var ternary: Any
     var geo: Any
+    var map: Any
     var mapbox: Any
     var radialaxis: AxisPartial
     var angularaxis: Any
@@ -692,6 +693,9 @@ external interface LayoutPartial {
         get() = definedExternally
         set(value) = definedExternally
     var geo: Any?
+        get() = definedExternally
+        set(value) = definedExternally
+    var map: Any?
         get() = definedExternally
         set(value) = definedExternally
     var mapbox: Any?
