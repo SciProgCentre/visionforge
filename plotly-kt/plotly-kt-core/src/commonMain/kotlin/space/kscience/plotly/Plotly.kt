@@ -18,7 +18,7 @@ import kotlin.js.JsName
  */
 @JsName("PlotlyKt")
 public object Plotly : ContextAware {
-    public const val VERSION: String = "4.1.1"
+    public const val VERSION: String = "4.3.1"
 
     public const val PLOTLY_CDN: String = "https://cdn.plot.ly/plotly-${VERSION}.min.js"
     //"https://cdnjs.cloudflare.com/ajax/libs/plotly.js/${VERSION}/plotly.min.js"
