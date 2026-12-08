@@ -15,7 +15,7 @@ public final class ru/mipt/npm/muon/monitor/Event {
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class ru/mipt/npm/muon/monitor/Event$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class ru/mipt/npm/muon/monitor/Event$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field $stable I
 	public static final field INSTANCE Lru/mipt/npm/muon/monitor/Event$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;

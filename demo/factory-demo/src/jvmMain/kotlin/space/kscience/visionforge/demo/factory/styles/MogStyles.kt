@@ -1,6 +1,7 @@
 package space.kscience.visionforge.demo.factory.styles
 
 import space.kscience.dataforge.meta.Meta
+import space.kscience.dataforge.meta.put
 import space.kscience.visionforge.Colors
 import space.kscience.visionforge.demo.factory.model.FactorySceneConfig
 import space.kscience.visionforge.setStyle

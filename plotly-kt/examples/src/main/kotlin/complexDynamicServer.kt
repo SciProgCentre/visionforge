@@ -17,6 +17,7 @@ import java.time.Instant
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 
 
 /**
@@ -52,14 +53,14 @@ suspend fun main() {
     val server = embeddedServer(CIO, port = 7777) {
         val sinFlow = flow {
             while (true) {
-                delay(40)
+                delay(40.milliseconds)
                 val time = Instant.now()
                 emit(sin(time.toEpochMilli().toDouble() / 2500))
             }
         }
         val cosFlow = flow {
             while (true) {
-                delay(50)
+                delay(50.milliseconds)
                 val time = Instant.now()
                 emit(cos(time.toEpochMilli().toDouble() / 2500))
             }
@@ -127,7 +128,7 @@ suspend fun main() {
 
         }
 //        pushUpdates(100) // start sending updates via websocket to the front-end
-    }
+    }.start(wait = false)
 
     server.openInBrowser()
 

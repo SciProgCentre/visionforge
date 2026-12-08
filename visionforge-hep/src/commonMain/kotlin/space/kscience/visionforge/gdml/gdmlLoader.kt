@@ -1,5 +1,6 @@
 package space.kscience.visionforge.gdml
 
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.misc.DFExperimental
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.NameToken

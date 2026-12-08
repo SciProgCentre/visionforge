@@ -1,4 +1,4 @@
-package ru.mipt.npm.root
+package space.kscience.visionforge.cernroot
 
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.names.Name
@@ -415,7 +415,7 @@ private fun SolidGroup.addRootVolume(
     }
 }
 
-public fun MutableVisionContainer<Solid>.rootGeo(
+internal fun MutableVisionContainer<Solid>.rootGeo(
     dGeoManager: DGeoManager,
     name: String? = null,
     maxLayer: Int = 5,
@@ -426,3 +426,24 @@ public fun MutableVisionContainer<Solid>.rootGeo(
         addRootNode(node, context)
     }
 }
+
+/**
+ * Parses ROOT geometry metadata and adds it to this container as a solid group.
+ *
+ * @param content metadata containing the ROOT geometry description to parse.
+ * @param name optional token name for the created solid group. If null, a name is inferred.
+ * @param maxLayer maximum geometry layer depth to import.
+ * @param ignoreRootColors whether ROOT-defined colors should be ignored during conversion.
+ * @return the created solid group containing the imported ROOT geometry.
+ */
+public fun MutableVisionContainer<Solid>.rootGeo(
+    content: Meta,
+    name: String? = null,
+    maxLayer: Int = 5,
+    ignoreRootColors: Boolean = false,
+): SolidGroup = rootGeo(
+    dGeoManager = DGeoManager.parse(content),
+    name = name,
+    maxLayer = maxLayer,
+    ignoreRootColors = ignoreRootColors
+)

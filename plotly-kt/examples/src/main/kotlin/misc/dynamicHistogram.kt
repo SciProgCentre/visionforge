@@ -8,6 +8,7 @@ import space.kscience.plotly.models.histogram
 import space.kscience.visionforge.plotly.serveSinglePage
 import space.kscience.visionforge.server.openInBrowser
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(DelicateCoroutinesApi::class)
 suspend fun main() {
@@ -19,7 +20,7 @@ suspend fun main() {
                 GlobalScope.launch {
                     while (isActive) {
                         x.numbers = List(500) { rnd.nextDouble() }
-                        delay(300)
+                        delay(300.milliseconds)
                     }
                 }
             }

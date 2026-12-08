@@ -10,12 +10,13 @@ public final class space/kscience/visionforge/AbstractControlVision$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public abstract class space/kscience/visionforge/AbstractVision : space/kscience/visionforge/MutableVision {
+public abstract class space/kscience/visionforge/AbstractVision : java/lang/AutoCloseable, space/kscience/visionforge/MutableVision {
 	public static final field Companion Lspace/kscience/visionforge/AbstractVision$Companion;
 	public fun <init> ()V
 	public synthetic fun <init> (ILspace/kscience/dataforge/meta/ObservableMutableMeta;Lkotlinx/serialization/internal/SerializationConstructorMarker;)V
 	public fun <init> (Lspace/kscience/dataforge/meta/ObservableMutableMeta;)V
 	public synthetic fun <init> (Lspace/kscience/dataforge/meta/ObservableMutableMeta;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
 	protected final fun emitEvent (Lspace/kscience/visionforge/VisionEvent;)V
 	public fun getDescriptor ()Lspace/kscience/dataforge/meta/descriptors/MetaDescriptor;
 	public synthetic fun getEventFlow ()Lkotlinx/coroutines/flow/Flow;
@@ -199,7 +200,7 @@ public final class space/kscience/visionforge/ControlInputEvent : space/kscience
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/ControlInputEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/ControlInputEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/ControlInputEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -222,7 +223,7 @@ public final class space/kscience/visionforge/ControlSubmitEvent : space/kscienc
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/ControlSubmitEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/ControlSubmitEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/ControlSubmitEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -245,7 +246,7 @@ public final class space/kscience/visionforge/ControlValueChangeEvent : space/ks
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/ControlValueChangeEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/ControlValueChangeEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/ControlValueChangeEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -282,6 +283,7 @@ public abstract interface class space/kscience/visionforge/DataControl : space/k
 }
 
 public abstract interface class space/kscience/visionforge/MutableVision : space/kscience/visionforge/Vision {
+	public synthetic fun getProperties ()Lspace/kscience/dataforge/meta/Meta;
 	public abstract fun getProperties ()Lspace/kscience/dataforge/meta/MutableMeta;
 	public fun mutableProperty (Lspace/kscience/dataforge/names/Name;ZZ)Lspace/kscience/dataforge/meta/MutableMeta;
 	public static synthetic fun mutableProperty$default (Lspace/kscience/visionforge/MutableVision;Lspace/kscience/dataforge/names/Name;ZZILjava/lang/Object;)Lspace/kscience/dataforge/meta/MutableMeta;
@@ -330,7 +332,7 @@ public final class space/kscience/visionforge/SimpleVisionGroup : space/kscience
 	public fun setVision (Lspace/kscience/dataforge/names/NameToken;Lspace/kscience/visionforge/Vision;)V
 }
 
-public synthetic class space/kscience/visionforge/SimpleVisionGroup$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/SimpleVisionGroup$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/SimpleVisionGroup$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -432,7 +434,7 @@ public final class space/kscience/visionforge/VisionChange : space/kscience/visi
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/VisionChange$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/VisionChange$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/VisionChange$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -443,6 +445,7 @@ public synthetic class space/kscience/visionforge/VisionChange$$serializer : kot
 }
 
 public final class space/kscience/visionforge/VisionChange$Companion {
+	public final fun getPROPERTY_NODE_REMOVE_VALUE ()Lspace/kscience/dataforge/meta/Value;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -531,7 +534,7 @@ public final class space/kscience/visionforge/VisionEventForChild : space/kscien
 	public final fun getEvent ()Lspace/kscience/visionforge/VisionEvent;
 }
 
-public synthetic class space/kscience/visionforge/VisionEventForChild$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/VisionEventForChild$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/VisionEventForChild$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -551,7 +554,7 @@ public final class space/kscience/visionforge/VisionEventPack : space/kscience/v
 	public final fun getEvents ()Ljava/util/List;
 }
 
-public synthetic class space/kscience/visionforge/VisionEventPack$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/VisionEventPack$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/VisionEventPack$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -593,7 +596,7 @@ public final class space/kscience/visionforge/VisionGroupCompositionChangedEvent
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/VisionGroupCompositionChangedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/VisionGroupCompositionChangedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/VisionGroupCompositionChangedEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -684,7 +687,7 @@ public final class space/kscience/visionforge/VisionMetaEvent : space/kscience/d
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/VisionMetaEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/VisionMetaEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/VisionMetaEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -721,7 +724,7 @@ public final class space/kscience/visionforge/VisionPropertyChangedEvent : space
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/VisionPropertyChangedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/VisionPropertyChangedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/VisionPropertyChangedEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -807,9 +810,6 @@ public final class space/kscience/visionforge/html/ResourceLocation : java/lang/
 	public static fun values ()[Lspace/kscience/visionforge/html/ResourceLocation;
 }
 
-public abstract interface annotation class space/kscience/visionforge/html/VisionDSL : java/lang/annotation/Annotation {
-}
-
 public final class space/kscience/visionforge/html/VisionDisplay {
 	public fun <init> (Lspace/kscience/visionforge/VisionManager;Lspace/kscience/visionforge/Vision;Lspace/kscience/dataforge/meta/Meta;)V
 	public final fun component1 ()Lspace/kscience/visionforge/VisionManager;
@@ -832,7 +832,7 @@ public final class space/kscience/visionforge/html/VisionOfCheckbox : space/ksci
 	public final fun setChecked (Ljava/lang/Boolean;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfCheckbox$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfCheckbox$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfCheckbox$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -860,7 +860,7 @@ public final class space/kscience/visionforge/html/VisionOfHtmlButton : space/ks
 	public final fun setLabel (Ljava/lang/String;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfHtmlButton$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfHtmlButton$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfHtmlButton$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -882,7 +882,7 @@ public final class space/kscience/visionforge/html/VisionOfHtmlForm : space/ksci
 	public final fun setValues (Lspace/kscience/dataforge/meta/Meta;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfHtmlForm$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfHtmlForm$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfHtmlForm$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -918,7 +918,7 @@ public class space/kscience/visionforge/html/VisionOfHtmlInput : space/kscience/
 	public static final synthetic fun write$Self (Lspace/kscience/visionforge/html/VisionOfHtmlInput;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfHtmlInput$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfHtmlInput$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfHtmlInput$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -958,7 +958,7 @@ public final class space/kscience/visionforge/html/VisionOfNumberField : space/k
 	public final fun setNumberValue (Ljava/lang/Number;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfNumberField$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfNumberField$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfNumberField$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -979,7 +979,7 @@ public final class space/kscience/visionforge/html/VisionOfPlainHtml : space/ksc
 	public final fun setContent (Ljava/lang/String;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfPlainHtml$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfPlainHtml$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfPlainHtml$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -1004,7 +1004,7 @@ public final class space/kscience/visionforge/html/VisionOfRangeField : space/ks
 	public final fun setNumberValue (Ljava/lang/Number;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfRangeField$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfRangeField$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfRangeField$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -1025,7 +1025,7 @@ public final class space/kscience/visionforge/html/VisionOfTextField : space/ksc
 	public final fun setText (Ljava/lang/String;)V
 }
 
-public synthetic class space/kscience/visionforge/html/VisionOfTextField$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/html/VisionOfTextField$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/html/VisionOfTextField$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -1087,6 +1087,7 @@ public abstract class space/kscience/visionforge/html/VisionTagConsumer : kotlin
 	public static final field OUTPUT_CLASS Ljava/lang/String;
 	public static final field OUTPUT_CONNECT_ATTRIBUTE Ljava/lang/String;
 	public static final field OUTPUT_DATA_CLASS Ljava/lang/String;
+	public static final field OUTPUT_DIV_CLASSES_KEY Ljava/lang/String;
 	public static final field OUTPUT_ENDPOINT_ATTRIBUTE Ljava/lang/String;
 	public static final field OUTPUT_FETCH_ATTRIBUTE Ljava/lang/String;
 	public static final field OUTPUT_META_CLASS Ljava/lang/String;

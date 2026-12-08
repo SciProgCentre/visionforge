@@ -17,7 +17,7 @@ class TestConsistency {
     private fun failOnOrphan(vision: Vision, prefix: Name = Name.EMPTY) {
         if(vision.parent == null) fail { "Parent is not defined for $vision with name '$prefix'" }
         if(vision is VisionGroup<*>){
-            vision.visions.forEach { (token, child)->
+            vision.visions.forEach { [token, child] ->
                 failOnOrphan(child, prefix + token)
             }
         }

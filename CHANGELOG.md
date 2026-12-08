@@ -8,11 +8,13 @@
 - Support for Plotly.js 4.x runtime, MapLibre geo mapping (`GeoMap`, `ScatterMap`, `ChoroplethMap`), and Plotly 4 migration documentation in `plotly-kt-core`.
 
 ### Changed
+- `visionforge-gdml` is renamed to `visionforge-hep`
 - Replaced explicit null for removing remote properties with `@remove` marker
 
 ### Deprecated
 
 ### Removed
+- Separate cern root module. Merged it and gdml to visionforg-hep module
 
 ### Fixed
 - Fix descendant coloring in factory demo by using a prioritized highlight style reference and changing style definitions dynamically.

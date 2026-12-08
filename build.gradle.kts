@@ -11,7 +11,7 @@ plugins {
 
 allprojects {
     group = "space.kscience"
-    version = "0.5.3-dev-2"
+    version = "0.6.0-dev"
 }
 
 subprojects {
@@ -25,11 +25,6 @@ subprojects {
         maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     }
 
-//    tasks.withType<KotlinJsCompile>{
-//        kotlinOptions{
-//            useEsClasses = true
-//        }
-//    }
 }
 
 
@@ -37,6 +32,7 @@ kscienceProject {
     pom("https://github.com/SciProgCentre/visionforge") {
         useApache2Licence()
         useSPCTeam()
+        name = "VisionForge"
     }
     publishTo("spc", "https://maven.sciprog.center/kscience")
     publishToCentral()

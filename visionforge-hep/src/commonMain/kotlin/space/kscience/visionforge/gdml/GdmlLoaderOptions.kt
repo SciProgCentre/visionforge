@@ -2,7 +2,9 @@ package space.kscience.visionforge.gdml
 
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.MutableMeta
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.names.Name
+import space.kscience.dataforge.names.parseAsName
 import space.kscience.gdml.*
 import space.kscience.visionforge.solid.*
 import space.kscience.visionforge.useStyle
@@ -25,9 +27,15 @@ public class GdmlLoaderOptions {
     internal val styleCache = HashMap<Name, Meta>()
 
     public fun Solid.registerAndUseStyle(name: String, builder: MutableMeta.() -> Unit) {
-        styleCache.getOrPut(Name.parse(name)) {
-            Meta(builder)
+        val key = name.parseAsName()
+        val meta = Meta(builder)
+        if(styleCache[key] != meta) {
+            if (styleCache.containsKey(key)){
+                error("Style $name already exists and is different from $meta")
+            }
+            styleCache[key] = Meta(builder)
         }
+
         useStyle(name)
     }
 

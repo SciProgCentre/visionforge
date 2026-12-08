@@ -7,6 +7,7 @@ import space.kscience.plotly.plot
 import space.kscience.visionforge.plotly.serveSinglePage
 import space.kscience.visionforge.server.openInBrowser
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @OptIn(DelicateCoroutinesApi::class)
@@ -40,11 +41,11 @@ suspend fun main() {
 
     //Start pushing updates
     GlobalScope.launch {
-        delay(1000)
+        delay(1000.milliseconds)
         while (isActive) {
             repeat(10) { columnIndex ->
                 repeat(3) { seriesIndex ->
-                    delay(200)
+                    delay(200.milliseconds)
                     traces["Series $seriesIndex"]?.let { bar ->
                         println("Updating ${bar.name}, Column $columnIndex")
                         //TODO replace with dynamic data API

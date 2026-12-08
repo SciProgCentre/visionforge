@@ -1,6 +1,7 @@
 package space.kscience.visionforge.solid
 
 import kotlinx.serialization.json.encodeToJsonElement
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.meta.string
 import space.kscience.dataforge.misc.DFExperimental
 import space.kscience.dataforge.names.get

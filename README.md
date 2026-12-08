@@ -82,7 +82,7 @@ To learn more about DataForge, please consult the following URLs:
 >
 > **Maturity**: DEVELOPMENT
 
-### [visionforge-gdml](visionforge-gdml)
+### [visionforge-gdml](visionforge-hep)
 >
 > **Maturity**: DEPRECATED
 

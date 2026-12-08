@@ -1,6 +1,6 @@
-package ru.mipt.npm.root
+package space.kscience.visionforge.cernroot
 
-public object RootColors {
+internal object RootColors {
     private val colorMap = MutableList(924) { "white" }
 
     //colorMap[110] = "white"
@@ -31,12 +31,12 @@ public object RootColors {
         colorMap[9] = "rgb(89,84,217)"
         colorMap[10] = "white"
 
-        moreCol.forEach { (n, s) ->
+        moreCol.forEach { [n, s] ->
             for (i in 0 until (s.length / 6)) {
                 colorMap[n + i] = "#" + s.substring(i * 6, (i + 1) * 6)
             }
         }
     }
 
-    public operator fun get(index: Int): String = colorMap[index]
+    operator fun get(index: Int): String = colorMap[index]
 }

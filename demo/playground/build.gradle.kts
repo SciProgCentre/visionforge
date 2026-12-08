@@ -1,5 +1,6 @@
 plugins {
     kotlin("multiplatform")
+    kotlin("plugin.serialization")
     alias(spclibs.plugins.kotlin.jupyter.api)
     id("com.gradleup.shadow") version "8.3.6"
 
@@ -47,7 +48,7 @@ kotlin {
                 implementation(projects.plotlyKt.plotlyKtCore)
                 implementation(projects.visionforgeMarkdown)
                 implementation(projects.visionforgeTables)
-                implementation(projects.cernRootLoader)
+                implementation(projects.visionforgeHep)
                 api(projects.visionforgeJupyter.visionforgeJupyterCommon)
             }
         }
@@ -62,7 +63,6 @@ kotlin {
         getByName("jvmMain"){
             dependencies {
                 implementation("io.ktor:ktor-server-cio")
-                implementation(projects.visionforgeGdml)
                 implementation(projects.visionforgeServer)
                 implementation(spclibs.logback.classic)
             }

@@ -6,26 +6,15 @@ plugins {
 
 kscience {
     js()
-    jvm()
-}
+//    jvm()
 
-kotlin {
-//    android()
-    sourceSets {
-        commonMain {
-            dependencies {
-                api(projects.visionforgeCore)
-                //need this to placate compose compiler in MPP applications
-                api(libs.compose.runtime)
-            }
-        }
-
-        jsMain {
-            dependencies {
-                api(libs.bootstrap.compose)
-                api(libs.bootstrap.compose.icons)
-                api(libs.compose.html.core)
-            }
-        }
+    commonMain{
+        api(projects.visionforgeCore)
+        api(libs.compose.runtime)
+    }
+    jsMain{
+        api(libs.bootstrap.compose)
+        api(libs.bootstrap.compose.icons)
+        api(libs.compose.html.core)
     }
 }

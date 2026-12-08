@@ -18,11 +18,11 @@ kotlin {
                 implementation(projects.plotlyKt.plotlyKtServer)
                 api("io.ktor:ktor-server-cio")
 
-                implementation(libs.compose.runtime)
                 implementation(libs.compose.foundation)
+                implementation(libs.compose.runtime)
                 implementation(libs.compose.material)
-                implementation(compose.desktop.currentOs)
-                implementation("io.github.kevinnzou:compose-webview-multiplatform:1.9.40")
+
+                implementation("io.github.kevinnzou:compose-webview-multiplatform:2.0.3")
                 implementation(spclibs.logback.classic)
             }
         }

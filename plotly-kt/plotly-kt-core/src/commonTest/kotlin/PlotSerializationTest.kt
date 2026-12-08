@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
 import space.kscience.dataforge.meta.ListValue
 import space.kscience.dataforge.meta.ObservableMutableMeta
+import space.kscience.dataforge.meta.put
 import space.kscience.plotly.models.*
 import space.kscience.plotly.models.geo.*
 import space.kscience.plotly.models.plots3d.*
@@ -207,9 +208,9 @@ class PlotSerializationTest {
 
         val layout = json["layout"]?.jsonObject
         assertEquals(3, layout?.get("grid")?.jsonObject?.get("rows")?.toString()?.toIntOrNull())
-        assertTrue(layout?.get("updatemenus") is JsonArray)
-        assertTrue(layout?.get("sliders") is JsonArray)
-        assertEquals("hide", layout?.get("uniformtext")?.jsonObject?.get("mode")?.toString()?.trim('"'))
+        assertTrue(actual = layout?.get("updatemenus") is JsonArray)
+        assertTrue(layout["sliders"] is JsonArray)
+        assertEquals("hide", layout["uniformtext"]?.jsonObject?.get("mode")?.toString()?.trim('"'))
     }
 
     // LLM generated code: serialization tests for Priority 2 models (Polar, Ternary, Smith, and Multi-dimensional EDA traces)
@@ -294,8 +295,8 @@ class PlotSerializationTest {
 
         val layout = json["layout"]?.jsonObject
         assertTrue(layout?.get("polar")?.jsonObject?.get("sector") is JsonArray)
-        assertEquals(100, layout?.get("ternary")?.jsonObject?.get("sum")?.toString()?.toIntOrNull())
-        assertTrue(layout?.containsKey("smith") == true)
+        assertEquals(100, layout["ternary"]?.jsonObject?.get("sum")?.toString()?.toIntOrNull())
+        assertTrue(layout.containsKey("smith"))
     }
 
     // LLM generated code: serialization tests for 3D models (Scatter3D, Surface, Mesh3D, Cone, Streamtube, Volume, Isosurface, and Scene)

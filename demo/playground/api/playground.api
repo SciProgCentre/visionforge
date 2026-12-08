@@ -13,9 +13,78 @@ public final class space/kscience/visionforge/examples/AxesKt {
 	public static synthetic fun main ([Ljava/lang/String;)V
 }
 
+public final class space/kscience/visionforge/examples/BMN {
+	public static final field INSTANCE Lspace/kscience/visionforge/examples/BMN;
+	public final fun getJson ()Lkotlinx/serialization/json/Json;
+	public final fun readEventJson (Ljava/lang/String;)Lspace/kscience/visionforge/examples/BmnEventContainer;
+}
+
 public final class space/kscience/visionforge/examples/BmnDemoKt {
 	public static final fun main ()V
 	public static synthetic fun main ([Ljava/lang/String;)V
+	public static final fun toVector (Lspace/kscience/visionforge/examples/FairTrackParam;)Lspace/kscience/kmath/geometry/Vector3D;
+}
+
+public final class space/kscience/visionforge/examples/BmnEventContainer {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun getBmnGlobalTracks ()Ljava/util/List;
+	public final fun getCbmTracks ()Ljava/util/List;
+}
+
+public final class space/kscience/visionforge/examples/BmnGlobalTrack {
+	public static final field Companion Lspace/kscience/visionforge/examples/BmnGlobalTrack$Companion;
+	public fun <init> (Lspace/kscience/visionforge/examples/FairTrackParam;Lspace/kscience/visionforge/examples/FairTrackParam;)V
+	public final fun component1 ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun component2 ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun copy (Lspace/kscience/visionforge/examples/FairTrackParam;Lspace/kscience/visionforge/examples/FairTrackParam;)Lspace/kscience/visionforge/examples/BmnGlobalTrack;
+	public static synthetic fun copy$default (Lspace/kscience/visionforge/examples/BmnGlobalTrack;Lspace/kscience/visionforge/examples/FairTrackParam;Lspace/kscience/visionforge/examples/FairTrackParam;ILjava/lang/Object;)Lspace/kscience/visionforge/examples/BmnGlobalTrack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFParamFirst ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun getFParamLast ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class space/kscience/visionforge/examples/BmnGlobalTrack$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lspace/kscience/visionforge/examples/BmnGlobalTrack$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lspace/kscience/visionforge/examples/BmnGlobalTrack;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lspace/kscience/visionforge/examples/BmnGlobalTrack;)V
+}
+
+public final class space/kscience/visionforge/examples/BmnGlobalTrack$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class space/kscience/visionforge/examples/CbmStsTrack {
+	public static final field Companion Lspace/kscience/visionforge/examples/CbmStsTrack$Companion;
+	public fun <init> (Lspace/kscience/visionforge/examples/FairTrackParam;Lspace/kscience/visionforge/examples/FairTrackParam;)V
+	public final fun component1 ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun component2 ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun copy (Lspace/kscience/visionforge/examples/FairTrackParam;Lspace/kscience/visionforge/examples/FairTrackParam;)Lspace/kscience/visionforge/examples/CbmStsTrack;
+	public static synthetic fun copy$default (Lspace/kscience/visionforge/examples/CbmStsTrack;Lspace/kscience/visionforge/examples/FairTrackParam;Lspace/kscience/visionforge/examples/FairTrackParam;ILjava/lang/Object;)Lspace/kscience/visionforge/examples/CbmStsTrack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFParamFirst ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun getFParamLast ()Lspace/kscience/visionforge/examples/FairTrackParam;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class space/kscience/visionforge/examples/CbmStsTrack$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lspace/kscience/visionforge/examples/CbmStsTrack$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lspace/kscience/visionforge/examples/CbmStsTrack;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lspace/kscience/visionforge/examples/CbmStsTrack;)V
+}
+
+public final class space/kscience/visionforge/examples/CbmStsTrack$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class space/kscience/visionforge/examples/ControlVisionKt {
@@ -31,6 +100,42 @@ public final class space/kscience/visionforge/examples/DynamicPlotlyVisionKt {
 public final class space/kscience/visionforge/examples/ExtrudedKt {
 	public static final fun main ()V
 	public static synthetic fun main ([Ljava/lang/String;)V
+}
+
+public final class space/kscience/visionforge/examples/FairTrackParam {
+	public static final field Companion Lspace/kscience/visionforge/examples/FairTrackParam$Companion;
+	public fun <init> (DDDDDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun copy (DDDDDD)Lspace/kscience/visionforge/examples/FairTrackParam;
+	public static synthetic fun copy$default (Lspace/kscience/visionforge/examples/FairTrackParam;DDDDDDILjava/lang/Object;)Lspace/kscience/visionforge/examples/FairTrackParam;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFQp ()D
+	public final fun getFTx ()D
+	public final fun getFTy ()D
+	public final fun getFX ()D
+	public final fun getFY ()D
+	public final fun getFZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class space/kscience/visionforge/examples/FairTrackParam$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lspace/kscience/visionforge/examples/FairTrackParam$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lspace/kscience/visionforge/examples/FairTrackParam;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lspace/kscience/visionforge/examples/FairTrackParam;)V
+}
+
+public final class space/kscience/visionforge/examples/FairTrackParam$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class space/kscience/visionforge/examples/FormServerKt {

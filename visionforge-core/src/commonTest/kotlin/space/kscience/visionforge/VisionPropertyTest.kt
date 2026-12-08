@@ -2,6 +2,7 @@ package space.kscience.visionforge
 
 import app.cash.turbine.test
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -150,6 +151,7 @@ internal class VisionPropertyTest {
             }
         }
 
+        @OptIn(ExperimentalCoroutinesApi::class)
         advanceUntilIdle()
 
         group.updateStyle("testStyle") {

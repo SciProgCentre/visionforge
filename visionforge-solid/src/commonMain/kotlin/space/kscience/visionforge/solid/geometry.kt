@@ -1,9 +1,6 @@
 package space.kscience.visionforge.solid
 
-import space.kscience.dataforge.meta.Meta
-import space.kscience.dataforge.meta.MetaProvider
-import space.kscience.dataforge.meta.float
-import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.*
 import space.kscience.kmath.geometry.euclidean2d.Float32Vector2D
 import space.kscience.kmath.geometry.euclidean3d.Float32Space3D
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D

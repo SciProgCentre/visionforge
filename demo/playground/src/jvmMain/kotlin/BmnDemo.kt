@@ -1,12 +1,13 @@
 package space.kscience.visionforge.examples
 
-import ru.mipt.npm.root.BMN
-import ru.mipt.npm.root.DGeoManager
-import ru.mipt.npm.root.rootGeo
-import ru.mipt.npm.root.serialization.TGeoManager
-import ru.mipt.npm.root.toVector
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import space.kscience.dataforge.meta.*
+import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.Colors
+import space.kscience.visionforge.cernroot.rootGeo
 import space.kscience.visionforge.html.ResourceLocation
 import space.kscience.visionforge.html.meta
 import space.kscience.visionforge.solid.*
@@ -15,6 +16,51 @@ import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
 
+
+@Serializable
+public data class FairTrackParam(
+    val fX: Double,
+    val fY: Double,
+    val fZ: Double,
+    val fTx: Double,
+    val fTy: Double,
+    val fQp: Double,
+)
+
+public fun FairTrackParam.toVector(): Float32Vector3D = Float32Vector3D(fX, fY, fZ)
+
+@Serializable
+public data class CbmStsTrack(
+    val fParamFirst: FairTrackParam,
+    val fParamLast: FairTrackParam,
+)
+
+@Serializable
+public data class BmnGlobalTrack(
+    val fParamFirst: FairTrackParam,
+    val fParamLast: FairTrackParam,
+)
+
+public class BmnEventContainer(
+    public val cbmTracks: List<CbmStsTrack>,
+    public val bmnGlobalTracks: List<BmnGlobalTrack>,
+)
+
+public object BMN {
+    public val json: Json = Json {
+        ignoreUnknownKeys = true
+        classDiscriminator = "_typename"
+    }
+
+    public fun readEventJson(string: String): BmnEventContainer {
+        val jsonArray = json.parseToJsonElement(string) as JsonArray
+        val cbmTracks: List<CbmStsTrack> =
+            json.decodeFromJsonElement(ListSerializer(CbmStsTrack.serializer()), jsonArray[0])
+        val bmnGlobalTracks: List<BmnGlobalTrack> =
+            json.decodeFromJsonElement(ListSerializer(BmnGlobalTrack.serializer()), jsonArray[1])
+        return BmnEventContainer(cbmTracks, bmnGlobalTracks)
+    }
+}
 
 private fun Meta.countTypes(): Sequence<String> = sequence {
     if (!isLeaf) {
@@ -26,21 +72,23 @@ private fun Meta.countTypes(): Sequence<String> = sequence {
 fun main() {
     Path("data").createDirectories()
 
-    val string = ZipInputStream(TGeoManager::class.java.getResourceAsStream("/root/geometry_run_7-2076.zip")!!).use {
+    val resourceRoot = {}
+
+    val string = ZipInputStream(resourceRoot::class.java.getResourceAsStream("/root/geometry_run_7-2076.zip")!!).use {
         it.nextEntry
         it.readAllBytes().decodeToString()
     }
 
-    val geo = DGeoManager.parse(string)
+    val geo = Json.decodeFromString<Meta>(string)
 
 
-    val sizes = geo.meta.countTypes().groupBy { it }.mapValues { it.value.size }
+    val sizes = geo.countTypes().groupBy { it }.mapValues { it.value.size }
     sizes.forEach {
         println(it)
     }
 
     val events = BMN.readEventJson(
-        TGeoManager::class.java.getResourceAsStream("/root/event_0.json")!!.bufferedReader().readText()
+        resourceRoot::class.java.getResourceAsStream("/root/event_0.json")!!.bufferedReader().readText()
     )
 
     makeVisionFile(path = Path("data/output.html"), resourceLocation = ResourceLocation.EMBED) {

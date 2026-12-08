@@ -28,7 +28,7 @@ kscience {
     }
 
     jvmMain {
-        api(projects.visionforgeGdml)
+        api(projects.visionforgeHep)
     }
 
     jsMain {

@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import space.kscience.dataforge.context.Global
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.meta.int
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.meta.remove
 import space.kscience.dataforge.meta.set
 import space.kscience.visionforge.*

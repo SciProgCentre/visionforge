@@ -5,6 +5,8 @@ package space.kscience.visionforge.compose
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckBox
@@ -16,6 +18,7 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.input.KeyboardType
 import com.eygraber.compose.colorpicker.ColorPicker
+import kotlinx.coroutines.flow.collectLatest
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.meta.descriptors.MetaDescriptor
 import space.kscience.dataforge.meta.descriptors.allowedValues
@@ -30,13 +33,15 @@ public fun StringValueChooser(
     value: Value?,
     onValueChange: (Value?) -> Unit,
 ) {
-    var stringValue by remember(value, descriptor) { mutableStateOf(value?.string ?: "") }
+    val state = rememberTextFieldState(value?.string ?: "")
+
+    LaunchedEffect(value, descriptor) {
+        snapshotFlow { state.text.toString() }.collectLatest { newValue ->
+            newValue.toDoubleOrNull()?.let { onValueChange(it.asValue()) }
+        }
+    }
     TextField(
-        value = stringValue,
-        onValueChange = {
-            stringValue = it
-            onValueChange(it.asValue())
-        },
+        state = state,
         modifier = Modifier.fillMaxWidth()
     )
 }
@@ -77,17 +82,22 @@ public fun NumberValueChooser(
     value: Value?,
     onValueChange: (Value?) -> Unit,
 ) {
-    var stringValue by remember(value, descriptor) { mutableStateOf(value?.string ?: descriptor?.defaultValue?.string) }
+    val state = rememberTextFieldState(value?.string ?: descriptor?.defaultValue?.string ?: "")
+
+    LaunchedEffect(value, descriptor) {
+        snapshotFlow { state.text.toString() }.collectLatest { newValue ->
+            newValue.toDoubleOrNull()?.let { onValueChange(it.asValue()) }
+        }
+    }
 
     TextField(
-        value = stringValue ?: "",
-        onValueChange = { newValue ->
-            stringValue = newValue
-            newValue.toDoubleOrNull()?.let { onValueChange(it.asValue()) }
-        },
-        isError = stringValue?.toDoubleOrNull() != null,
+        state = state,
+        isError = state.text.toString().toDoubleOrNull() != null,
         modifier = Modifier.fillMaxWidth(),
-        keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+        keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+        outputTransformation = OutputTransformation {
+
+        }
     )
 }
 

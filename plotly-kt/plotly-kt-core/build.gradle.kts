@@ -18,7 +18,7 @@ kscience {
     }
 
     jsMain {
-        api(npm("plotly.js", plotlyVersion))
+        npm("plotly.js", plotlyVersion)
     }
 
     nativeMain {
@@ -26,7 +26,7 @@ kscience {
     }
 
     wasmJsMain {
-        api(npm("plotly.js", plotlyVersion))
+        npm("plotly.js", plotlyVersion)
         api(libs.kotlinx.browser)
     }
 }

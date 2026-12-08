@@ -8,7 +8,10 @@ import space.kscience.visionforge.demo.factory.scene.MogSceneBuilder
 import space.kscience.visionforge.demo.factory.styles.DisplayMode
 import space.kscience.visionforge.demo.factory.styles.MogStateManager
 import space.kscience.visionforge.demo.factory.styles.MogStyles
-import space.kscience.visionforge.solid.*
+import space.kscience.visionforge.solid.SolidGroup
+import space.kscience.visionforge.solid.color
+import space.kscience.visionforge.solid.getVision
+import space.kscience.visionforge.solid.string
 import space.kscience.visionforge.styles
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -106,13 +109,13 @@ class MogSceneTest {
         val g01 = scene.getVision("NMZ.CPNSK.MOG.Line1.Piping.G_01".parseAsName())
         assertNotNull(g01)
 
-        val b01Shell = scene.getVision("NMZ.CPNSK.MOG.Line1.Equipment.B_01.Geom.Shell".parseAsName()) as? Solid
+        val b01Shell = scene.getVision("NMZ.CPNSK.MOG.Line1.Equipment.B_01.Geom.Shell".parseAsName())
         assertNotNull(b01Shell)
 
-        val b01Plinth = scene.getVision("NMZ.CPNSK.MOG.Line1.Equipment.B_01.Geom.Plinth".parseAsName()) as? Solid
+        val b01Plinth = scene.getVision("NMZ.CPNSK.MOG.Line1.Equipment.B_01.Geom.Plinth".parseAsName())
         assertNotNull(b01Plinth)
 
-        val g01Seg = scene.getVision("NMZ.CPNSK.MOG.Line1.Piping.G_01.Seg_00".parseAsName()) as? Solid
+        val g01Seg = scene.getVision("NMZ.CPNSK.MOG.Line1.Piping.G_01.Seg_00".parseAsName())
         assertNotNull(g01Seg)
 
         val linedSteelColor = MogStyles.rgbToHex(config.materials["LinedSteel"]!!.rgb)
@@ -162,7 +165,7 @@ class MogSceneTest {
         val b03A = scene.getVision("NMZ.CPNSK.MOG.Line2.Equipment.B_03A".parseAsName())
         assertNotNull(b03A)
 
-        val b03AInlet = scene.getVision("NMZ.CPNSK.MOG.Line2.Equipment.B_03A.Geom.InletSection".parseAsName()) as? Solid
+        val b03AInlet = scene.getVision("NMZ.CPNSK.MOG.Line2.Equipment.B_03A.Geom.InletSection".parseAsName())
         assertNotNull(b03AInlet)
 
         val stateRunColor = MogStyles.rgbToHex(config.states["run"]!!.rgb)
