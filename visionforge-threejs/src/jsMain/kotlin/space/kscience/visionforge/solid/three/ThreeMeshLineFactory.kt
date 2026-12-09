@@ -1,11 +1,9 @@
 package space.kscience.visionforge.solid.three
 
 import org.khronos.webgl.Float32Array
-import space.kscience.dataforge.names.startsWith
-import space.kscience.visionforge.Vision
 import space.kscience.visionforge.onPropertyChange
 import space.kscience.visionforge.solid.PolyLine
-import space.kscience.visionforge.solid.Solid
+import space.kscience.visionforge.solid.SolidMaterial
 import space.kscience.visionforge.solid.color
 import space.kscience.visionforge.solid.string
 import space.kscience.visionforge.solid.three.ThreeMaterials.DEFAULT_LINE_COLOR
@@ -15,7 +13,6 @@ import three.math.Color
 import three.math.Vector3
 import three.meshline.MeshLine
 import three.meshline.isMeshLineMaterial
-import three.objects.Group
 import kotlin.reflect.KClass
 
 // LLM generated code: adapt VisionForge polylines and edge geometry to Makio's batched line API.
@@ -23,28 +20,24 @@ public object ThreeMeshLineFactory : ThreeFactory<PolyLine> {
     override val type: KClass<in PolyLine> get() = PolyLine::class
 
     override suspend fun build(three: ThreePlugin, vision: PolyLine, observe: Boolean): Object3D {
-        val line = if (vision.points.size < 2) {
-            Group()
-        } else {
-            createMeshLine(
-                vision.points.map { it.toVector() }.toTypedArray(),
-                vision.thickness.toDouble(),
-                vision.color.string?.let(::Color) ?: DEFAULT_LINE_COLOR,
-            )
-        }
+        //create invisible group if
+        require(vision.points.size >= 2) { "Polyline must have at least two points" }
+
+        val line = createMeshLine(
+            vision.points.map { it.toVector() }.toTypedArray(),
+            vision.thickness.toDouble(),
+            vision.color.string?.let(::Color) ?: DEFAULT_LINE_COLOR,
+        )
 
         line.updatePosition(vision)
         if (observe) {
             vision.onPropertyChange(three.context) { propertyName, _ ->
-                if (
-                    propertyName.startsWith(Solid.POSITION_KEY) ||
-                    propertyName.startsWith(Solid.ROTATION_KEY) ||
-                    propertyName.startsWith(Solid.SCALE_KEY) ||
-                    propertyName == Vision.VISIBLE_KEY
-                ) {
-                    line.updateProperty(vision, propertyName)
+                if (propertyName == SolidMaterial.MATERIAL_COLOR_KEY) {
+                    line.color(vision.color.string?.let(::Color) ?: DEFAULT_LINE_COLOR)
+                } else if (propertyName.toString() == PolyLine::thickness.name) {
+                    line.lineWidth(vision.thickness.toDouble())
                 } else {
-                    (line as? MeshLine)?.updateStyle(vision)
+                    line.updateProperty(vision, propertyName)
                 }
             }
         }
@@ -94,9 +87,4 @@ internal fun Object3D.resizeMeshLines(width: Int, height: Int) {
         }
     }
     children.forEach { it.resizeMeshLines(width, height) }
-}
-
-private fun MeshLine.updateStyle(vision: PolyLine) {
-    lineWidth(vision.thickness.toDouble())
-    color(vision.color.string?.let(::Color) ?: DEFAULT_LINE_COLOR)
 }
