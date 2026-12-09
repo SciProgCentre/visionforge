@@ -7,7 +7,6 @@ import space.kscience.dataforge.meta.descriptors.MetaDescriptor
 import space.kscience.dataforge.meta.descriptors.ValueRestriction
 import space.kscience.dataforge.meta.descriptors.scheme
 import space.kscience.dataforge.meta.descriptors.value
-import space.kscience.dataforge.meta.set
 import space.kscience.dataforge.misc.DFExperimental
 import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.hide
@@ -77,6 +76,8 @@ public class Canvas3DOptions : Scheme() {
 
     public var onSelect: ((Name?) -> Unit)? = null
 
+    public var highlightLineThickness: Double by double(1.0)
+
 
     public companion object : SchemeSpec<Canvas3DOptions>(::Canvas3DOptions) {
         override val descriptor: MetaDescriptor by lazy {
@@ -86,6 +87,14 @@ public class Canvas3DOptions : Scheme() {
                     default(listOf(0))
                     widgetType = "multiSelect"
                     allowedValues(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+                }
+
+                value(Canvas3DOptions::highlightLineThickness){
+                    default(1.0)
+                    attributes["min"] = 0.0
+                    attributes["max"] = 10.0
+                    attributes["step"] = 0.1
+                    widgetType = "slider"
                 }
 
                 scheme(Canvas3DOptions::clipping, Clipping)

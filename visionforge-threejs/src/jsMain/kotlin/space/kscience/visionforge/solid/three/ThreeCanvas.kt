@@ -62,10 +62,10 @@ public class ThreeCanvas(
 
 
     private fun buildCamera(spec: CameraScheme) = PerspectiveCamera(
-        spec.fov,
-        1.0,
-        spec.nearClip,
-        spec.farClip
+        fov = spec.fov,
+        aspect = 1.0,
+        near = spec.nearClip,
+        far = spec.farClip
     ).apply {
         translateX(spec.distance * sin(spec.zenith) * sin(spec.azimuth))
         translateY(spec.distance * cos(spec.zenith))
@@ -143,8 +143,8 @@ public class ThreeCanvas(
                 val newPicked = pick()
 
                 if (newPicked != null && picked !== newPicked) {
-                    picked?.toggleHighlight(false, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL, 1.0)
-                    newPicked.toggleHighlight(true, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL, 1.0)
+                    picked?.toggleHighlight(false, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL, options.highlightLineThickness)
+                    newPicked.toggleHighlight(true, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL, options.highlightLineThickness)
                     picked = newPicked
                 }
 
@@ -215,23 +215,6 @@ public class ThreeCanvas(
             obj?.upTrace()
         }
     }
-
-//    private fun buildLight(spec: AmbientLightScheme?): info.laht.threekt.lights.Light = when (spec?.type) {
-//        AmbientLightScheme.Type.POINT -> PointLight().apply {
-//            position.x = spec.position.x ?: 0.0
-//            position.y = spec.position.y ?: 0.0
-//            position.z = spec.position.z ?: 0.0
-//        }
-//        else -> AmbientLight().apply {
-//
-//        }
-//    }.apply {
-//        this.color = spec?.color?.threeColor() ?: Color(0x404040)
-//
-//        spec?.intensity?.coerceIn(0.0, 1.0)?.let {
-//            this.intensity = it
-//        }
-//    }
 
     private fun addControls(element: Node, controls: Canvas3DUIScheme) {
         when (controls.meta["type"].string) {
@@ -307,14 +290,14 @@ public class ThreeCanvas(
      */
     public fun select(name: Name?) {
         if (name == null) {
-            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, 1.0)
+            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, options.highlightLineThickness)
             selected = null
             return
         }
         val obj = root?.findChild(name)
         if (obj != null && selected != obj) {
-            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, 1.0)
-            obj.toggleHighlight(true, SELECT_NAME, SELECTED_MATERIAL, 1.0)
+            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, options.highlightLineThickness)
+            obj.toggleHighlight(true, SELECT_NAME, SELECTED_MATERIAL, options.highlightLineThickness)
             selected = obj
         }
     }
