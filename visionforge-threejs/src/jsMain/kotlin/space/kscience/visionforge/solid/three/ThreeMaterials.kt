@@ -186,7 +186,13 @@ public fun Mesh.updateMaterialProperty(vision: Vision, propertyName: Name) {
                     inherited = true,
                 )?.double ?: 1.0
                 material.opacity = opacity
+                val transparencyBefore = material.transparent
                 material.transparent = opacity < 1.0
+
+                //require update if transparency changed
+                if(transparencyBefore != material.transparent){
+                    material.needsUpdate = true
+                }
             }
 
             SolidMaterial.MATERIAL_WIREFRAME_KEY -> {
