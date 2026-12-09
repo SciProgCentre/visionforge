@@ -2,7 +2,6 @@ plugins {
     id("space.kscience.gradle.mpp")
 }
 
-val markdownVersion = "0.5.2"
 
 kscience {
     jvm()
@@ -11,8 +10,9 @@ kscience {
     }
     dependencies {
         api(projects.visionforgeCore)
-        api("org.jetbrains:markdown:$markdownVersion")
-        api("org.jetbrains:annotations:24.0.0")
+        api(libs.kotmark)
+        api(libs.kotmark.kotlinxHtml)
+
     }
     useSerialization()
 }
