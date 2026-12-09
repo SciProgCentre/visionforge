@@ -307,14 +307,14 @@ public class ThreeCanvas(
      */
     public fun select(name: Name?) {
         if (name == null) {
-            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, 2.0)
+            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, 1.0)
             selected = null
             return
         }
         val obj = root?.findChild(name)
         if (obj != null && selected != obj) {
-            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, 2.0)
-            obj.toggleHighlight(true, SELECT_NAME, SELECTED_MATERIAL, 2.0)
+            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, 1.0)
+            obj.toggleHighlight(true, SELECT_NAME, SELECTED_MATERIAL, 1.0)
             selected = obj
         }
     }
