@@ -1,38 +1,29 @@
-@file:JsModule("meshline")
+@file:JsModule("makio-meshline")
 
 
 package three.meshline
 
-import three.core.BufferGeometry
-import three.materials.ShaderMaterial
+import three.materials.Material
 import three.math.Color
-import three.math.Vector2
-import three.math.Vector3
-import three.textures.Texture
+import three.objects.Mesh
 
-/*
- * https://github.com/spite/THREE.MeshLine
- */
+// LLM generated code: expose the Makio MeshLine facade and node material used by VisionForge.
 
-public external class MeshLineGeometry : BufferGeometry {
-//    public fun setGeometry(geometry: BufferGeometry)
-    public fun setPoints(points: Array<Vector3>)
+public external class MeshLine(options: dynamic = definedExternally) : Mesh {
+    public fun lines(points: dynamic, closed: dynamic = definedExternally): MeshLine
+    public fun color(color: dynamic): MeshLine
+    public fun lineWidth(width: Double): MeshLine
+    public fun sizeAttenuation(enabled: Boolean): MeshLine
+    public fun build(): MeshLine
+    public fun resize(width: Int, height: Int)
+    public fun dispose()
 }
 
-public external class MeshLineMaterial : ShaderMaterial {
-    public var lineWidth: Float
-    public var color: Color
+public external class MeshLineNodeMaterial(options: dynamic = definedExternally) : Material {
+    public val isMeshLineNodeMaterial: Boolean
+    public val color: MeshLineColorUniform
+}
 
-    public var map: Texture?
-    public var useMap: Float
-    public var alphaMap: Texture?
-    public var useAlphaMap: Float
-    public var gradient: Array<Color>
-
-    public var repeat: Vector2 // - THREE.Vector2 to define the texture tiling (applies to map and alphaMap - MIGHT CHANGE IN THE FUTURE)
-    public var dashArray: Float //- the length and space between dashes. (0 - no dash)
-    public var dashOffset: dynamic // - defines the location where the dash will begin. Ideal to animate the line.
-    public var dashRatio: dynamic // - defines the ratio between that is visible or not (0 - more visible, 1 - more invisible).
-    public var resolution: Vector2 // - THREE.Vector2 specifying the canvas size (REQUIRED)
-    public var sizeAttenuation: Int // - makes the line width constant regardless distance (1 unit is 1px on screen) (0 - attenuate, 1 - don't attenuate)
+public external interface MeshLineColorUniform {
+    public val value: Color
 }

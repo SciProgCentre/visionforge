@@ -254,6 +254,7 @@ function readPackageVersion(name) {
 
 function typeDeclarationPath(module, typesRoot) {
   if (module === 'three') return path.join(typesRoot, 'index.d.ts');
+  if (module === 'three/webgpu') return path.join(typesRoot, 'src', 'Three.WebGPU.d.ts');
   if (!module.startsWith('three/')) return null;
   const relative = module.slice('three/'.length).replace(/\.js$/, '');
   const candidate = path.join(typesRoot, `${relative}.d.ts`);

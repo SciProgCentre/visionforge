@@ -17,6 +17,8 @@ npm run index
 npm run compare
 ```
 
+The Node.js tests live in ``; `npm test` runs the API tooling, STL loader, and Makio MeshLine checks using the dependencies installed here. `npm run test:consumer` also checks the generated Gradle server bundle and requires that bundle to have been built first.
+
 `index` reads Kotlin sources and the installed Three.js version. `compare` imports each runtime module and reads its matching `@types/three` declaration file where available; unresolved package paths and declarations are listed separately in the report. When a wrapper omits an addon `.js` extension, the comparison also tries the corresponding `.js` package path and records that normalization. The pinned versions are declared in `package.json`; update them together with `visionforge-threejs/build.gradle.kts` when changing the module's Three.js dependency.
 
 The source index uses a lightweight Kotlin syntax scanner, covers files with `@file:JsModule` in the `three` directory, and may require adjustment for unfamiliar syntax. The comparison tests export names and member names, not parameter or return types, overload resolution, nullability, defaults, or runtime behavior. Kotlin external interfaces and type aliases are type-only and are not expected to appear as runtime exports. Only modules declared by the wrapper are included; extensionless addon paths are normalized as described above.

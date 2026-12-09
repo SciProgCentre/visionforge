@@ -44,6 +44,17 @@ public interface GeometrySolid : Solid {
     public fun <T : Any> toGeometry(geometryBuilder: GeometryBuilder<T>)
 }
 
+/**
+ * Adds a triangular cap to this geometry builder from the specified polygon outline.
+ *
+ * The cap is created by computing the center point of the supplied vertices and adding
+ * one triangular face for each edge between consecutive points and the center point.
+ * The last point is connected back to the first point. This is intended for convex shapes.
+ *
+ * @param T the type of resulting geometry produced by this builder.
+ * @param shape the ordered vertices that define the boundary of the cap.
+ * @param normal optional external normal to apply to each generated face.
+ */
 public fun <T : Any> GeometryBuilder<T>.cap(shape: List<FloatVector3D>, normal: FloatVector3D? = null) {
     //FIXME won't work for non-convex shapes
     val center = Float32Vector3D(

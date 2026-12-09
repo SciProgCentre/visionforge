@@ -1,7 +1,7 @@
 // LLM generated code: fixture tests for Kotlin API extraction and upstream-surface comparison.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compareSurface, parseKotlinFile} from './api-tooling.mjs';
+import {compareSurface, parseKotlinFile} from '../docs/api-tooling.mjs';
 
 test('extracts external declarations and class members with module and JS names', () => {
   const fixture = `

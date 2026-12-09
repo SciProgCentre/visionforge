@@ -9,6 +9,7 @@ import three.core.Object3D
 import three.external.controls.OrbitControls
 import three.materials.Material
 import three.math.Vector3
+import three.meshline.MeshLine
 import three.objects.Mesh
 import three.textures.Texture
 import kotlin.contracts.contract
@@ -20,6 +21,7 @@ internal fun Any.dispose() {
     when (this) {
         is BufferGeometry -> dispose()
         is Material -> dispose()
+        is MeshLine -> dispose()
         is Mesh -> {
             geometry.dispose()
             material.dispose()

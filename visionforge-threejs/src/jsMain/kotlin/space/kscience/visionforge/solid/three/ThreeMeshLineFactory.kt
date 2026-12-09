@@ -1,7 +1,11 @@
 package space.kscience.visionforge.solid.three
 
+import org.khronos.webgl.Float32Array
+import space.kscience.dataforge.names.startsWith
+import space.kscience.visionforge.Vision
 import space.kscience.visionforge.onPropertyChange
 import space.kscience.visionforge.solid.PolyLine
+import space.kscience.visionforge.solid.Solid
 import space.kscience.visionforge.solid.color
 import space.kscience.visionforge.solid.string
 import space.kscience.visionforge.solid.three.ThreeMaterials.DEFAULT_LINE_COLOR
@@ -32,8 +36,16 @@ public object ThreeMeshLineFactory : ThreeFactory<PolyLine> {
         line.updatePosition(vision)
         if (observe) {
             vision.onPropertyChange(three.context) { propertyName, _ ->
-                line.updateProperty(vision, propertyName)
-                (line as? MeshLine)?.updateStyle(vision)
+                if (
+                    propertyName.startsWith(Solid.POSITION_KEY) ||
+                    propertyName.startsWith(Solid.ROTATION_KEY) ||
+                    propertyName.startsWith(Solid.SCALE_KEY) ||
+                    propertyName == Vision.VISIBLE_KEY
+                ) {
+                    line.updateProperty(vision, propertyName)
+                } else {
+                    (line as? MeshLine)?.updateStyle(vision)
+                }
             }
         }
         return line
@@ -41,7 +53,7 @@ public object ThreeMeshLineFactory : ThreeFactory<PolyLine> {
 }
 
 internal fun createMeshLine(points: Array<Vector3>, width: Double, color: Color): MeshLine =
-    MeshLine().lines(points).lineWidth(width).color(color)
+    MeshLine().lines(points.toFloat32Array()).lineWidth(width).sizeAttenuation(true).color(color).build()
 
 internal fun edgeSegments(geometry: BufferGeometry): Array<Array<Vector3>> {
     val positions = geometry.getAttribute("position")
@@ -55,13 +67,29 @@ internal fun edgeSegments(geometry: BufferGeometry): Array<Array<Vector3>> {
 
 internal fun createEdgeMeshLine(geometry: BufferGeometry, width: Double, color: Color): MeshLine? {
     val segments = edgeSegments(geometry)
-    return if (segments.isEmpty()) null else MeshLine().lines(segments).lineWidth(width).color(color)
+    return if (segments.isEmpty()) null else MeshLine()
+        .lines(segments.map { it.toFloat32Array() }.toTypedArray())
+        .lineWidth(width)
+        .sizeAttenuation(true)
+        .color(color)
+        .build()
+}
+
+private fun Array<Vector3>.toFloat32Array(): Float32Array {
+    val result = Float32Array(size * 3)
+    val values = result.asDynamic()
+    forEachIndexed { index, point ->
+        values[index * 3] = point.x
+        values[index * 3 + 1] = point.y
+        values[index * 3 + 2] = point.z
+    }
+    return result
 }
 
 internal fun Object3D.resizeMeshLines(width: Int, height: Int) {
     if (this.isMesh()) {
         val mesh = this.takeIfMesh()
-        if (mesh != null && isMeshLineMaterial(mesh.material)) {
+        if (mesh != null && mesh.material.isMeshLineMaterial()) {
             asDynamic().resize(width, height)
         }
     }

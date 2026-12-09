@@ -7,10 +7,11 @@ This index lists declarations annotated as external and their declared members; 
 
 ## Modules
 
-### `meshline`
+### `makio-meshline`
 
-- **`MeshLineGeometry`** (`public external class MeshLineGeometry : BufferGeometry`; `three.meshline`) [source](../src/jsMain/kotlin/three/meshline/MeshLineGeometry.kt#L17) — `public fun setPoints(points: Array<Vector3>)`
-- **`MeshLineMaterial`** (`public external class MeshLineMaterial : ShaderMaterial`; `three.meshline`) [source](../src/jsMain/kotlin/three/meshline/MeshLineGeometry.kt#L22) — `public var lineWidth: Float`, `public var color: Color`, `public var map: Texture?`, `public var useMap: Float`, `public var alphaMap: Texture?`, `public var useAlphaMap: Float`, `public var gradient: Array<Color>`, `public var repeat: Vector2`, `public var dashArray: Float`, `public var dashOffset: dynamic`, `public var dashRatio: dynamic`, `public var resolution: Vector2`, `public var sizeAttenuation: Int`
+- **`MeshLine`** (`public external class MeshLine(options: dynamic = definedExternally) : Mesh`; `three.meshline`) [source](../src/jsMain/kotlin/three/meshline/MeshLineGeometry.kt#L12) — `public fun lines(points: dynamic, closed: dynamic = definedExternally): MeshLine`, `public fun color(color: dynamic): MeshLine`, `public fun lineWidth(width: Double): MeshLine`, `public fun sizeAttenuation(enabled: Boolean): MeshLine`, `public fun build(): MeshLine`, `public fun resize(width: Int, height: Int)`, `public fun dispose()`
+- **`MeshLineColorUniform`** (`public external interface MeshLineColorUniform`; `three.meshline`) [source](../src/jsMain/kotlin/three/meshline/MeshLineGeometry.kt#L27) — `public val value: Color`
+- **`MeshLineNodeMaterial`** (`public external class MeshLineNodeMaterial(options: dynamic = definedExternally) : Material`; `three.meshline`) [source](../src/jsMain/kotlin/three/meshline/MeshLineGeometry.kt#L22) — `public val isMeshLineNodeMaterial: Boolean`, `public val color: MeshLineColorUniform`
 
 ### `three`
 
@@ -342,4 +343,9 @@ This index lists declarations annotated as external and their declared members; 
 ### `three/examples/jsm/utils/BufferGeometryUtils`
 
 - **`BufferGeometryUtils`** (`public external object BufferGeometryUtils`; `three.utils`) [source](../src/jsMain/kotlin/three/utils/BufferGeometryUtils.kt#L8) — `public fun mergeBufferGeometries(geometries: Array<BufferGeometry>, useGroups: Boolean): BufferGeometry`
+
+### `three/webgpu`
+
+- **`ClippingGroup`** (`public external class ClippingGroup : Object3D`; `three.objects`) [source](../src/jsMain/kotlin/three/objects/ClippingGroup.kt#L8) — `public val isClippingGroup: Boolean`, `public var clippingPlanes: Array<Plane>`, `public var enabled: Boolean`, `public var clipIntersection: Boolean`, `public var clipShadows: Boolean`
+- **`WebGPURenderer`** (`public external class WebGPURenderer(parameters: WebGPURendererParams = definedExternally)`; `three.renderers`) [source](../src/jsMain/kotlin/three/renderers/WebGPURenderer.kt#L11) — `public val domElement: Node`, `public fun init(): Promise<Unit>`, `public fun setSize(width: Int, height: Int, updateStyle: Boolean = definedExternally)`, `public fun setClearColor(color: Int, alpha: Number)`, `public fun setAnimationLoop(callback: (Double) -> Unit)`, `public fun render(scene: Scene, camera: Camera)`, `public fun dispose()`
 

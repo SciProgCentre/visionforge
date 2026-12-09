@@ -3,11 +3,17 @@
 ## Unreleased
 
 ### Added
-
 - Support for Plotly 3d plots
 - Support for Plotly.js 4.x runtime, MapLibre geo mapping (`GeoMap`, `ScatterMap`, `ChoroplethMap`), and Plotly 4 migration documentation in `plotly-kt-core`.
+- Three.js wrapper API index and reproducible comparison against the configured runtime and type declarations.
+- Consumer bundle regression check for Makio MeshLine dependency resolution.
 
 ### Changed
+- Migrated from OpenGl to WebGPURenderer in Three.js
+- Minimal JDK updated to 25
+- Three.js version updated to 0.187.0
+- Replaced the legacy meshline renderer with Makio MeshLine and Three.js WebGPURenderer, including WebGL2 fallback.
+- STL URL loading uses Three.js's default request headers instead of sending Kotlin list internals as HTTP headers.
 - `visionforge-gdml` is renamed to `visionforge-hep`
 - Replaced explicit null for removing remote properties with `@remove` marker
 

@@ -5,10 +5,12 @@
   "scripts": {
     "index": "node api-tooling.mjs index",
     "compare": "node api-tooling.mjs compare",
-    "test": "node --test api-tooling.test.mjs stl-runtime.test.mjs"
+    "test": "node --test /api-tooling.test.mjs /stl-runtime.test.mjs /makio-meshline-runtime.test.mjs",
+    "test:consumer": "node --test /consumer-package.test.mjs"
   },
   "devDependencies": {
     "@types/three": "0.187.0",
+    "makio-meshline": "^1.4.0",
     "three": "0.187.0",
     "typescript": "5.9.3"
   }

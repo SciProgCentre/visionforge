@@ -1,7 +1,7 @@
 // LLM generated code: check the current Three.js STL loader with native requests and header dictionaries.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
+import {STLLoader} from '../docs/node_modules/three/examples/jsm/loaders/STLLoader.js';
 
 test('STLLoader loads ASCII STL with default and custom request headers', async () => {
   const originalFetch = globalThis.fetch;
