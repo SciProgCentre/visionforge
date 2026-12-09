@@ -19,14 +19,11 @@ kscience {
 
     jsMain {
         api(projects.visionforgeComposeHtml)
-//        api("org.jetbrains.kotlin-wrappers:kotlin-js")
         api("io.github.vinceglb:filekit-core:0.17.1")
-//        api(npm("file-saver", "2.0.5"))
-//        api(npm("@types/file-saver", "2.0.7"))
-        npm("three", "0.173.0")
-        npm("@types/three", "0.173.0")
+        npm("three", "0.187.0")
+        npm("@types/three", "0.187.0")
         npm("three-csg-ts", "3.2.0")
-        npm("meshline", "3.3.1")
+        npm("makio-meshline", "1.4.0")
     }
 }
 

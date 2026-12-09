@@ -1,0 +1,15 @@
+{
+  "name": "visionforge-threejs-api-comparison",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "index": "node api-tooling.mjs index",
+    "compare": "node api-tooling.mjs compare",
+    "test": "node --test api-tooling.test.mjs stl-runtime.test.mjs"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "three": "0.187.0",
+    "typescript": "5.9.3"
+  }
+}

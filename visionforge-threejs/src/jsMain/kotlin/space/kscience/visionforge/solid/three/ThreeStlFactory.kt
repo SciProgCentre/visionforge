@@ -15,11 +15,7 @@ fun ArrayBuffer.toByteArray(): ByteArray = Int8Array(this).unsafeCast<ByteArray>
 
 public object ThreeStlFactory : ThreeMeshFactory<StlSolid>(StlSolid::class) {
 
-    private val loader = STLLoader().apply {
-        requestHeader = listOf(
-            "Access-Control-Allow-Origin: *",
-        )
-    }
+    private val loader = STLLoader()
 
     override suspend fun buildGeometry(obj: StlSolid): BufferGeometry = when (obj) {
         is StlBinarySolid -> loader.parse(obj.data)
