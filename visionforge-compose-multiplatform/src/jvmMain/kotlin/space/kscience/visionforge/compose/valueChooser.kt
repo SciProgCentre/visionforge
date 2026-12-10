@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckBox
@@ -111,7 +112,7 @@ public fun ComboValueChooser(
     onValueChange: (Value?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var selected by remember(value, descriptor) { mutableStateOf(value?.string ?: "") }
+    val selected = rememberTextFieldState(value?.string ?: "")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -121,8 +122,7 @@ public fun ComboValueChooser(
         modifier = Modifier.fillMaxWidth()
     ) {
         TextField(
-            value = selected,
-            onValueChange = {},
+            state = selected,
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
         )
@@ -134,9 +134,9 @@ public fun ComboValueChooser(
             descriptor?.allowedValues?.forEach { item: Value ->
                 DropdownMenuItem(
                     onClick = {
-                        selected = item.string
+                        selected.setTextAndPlaceCursorAtEnd(item.string)
                         expanded = false
-                        onValueChange(selected.asValue())
+                        onValueChange(selected.text.toString().asValue())
                     }
                 ) {
                     Text(item.string)
@@ -179,6 +179,15 @@ public fun MultiSelectChooser(
         mutableStateOf(value?.list?.toSet() ?: emptySet<Value>())
     }
 
+    val textFieldState = rememberTextFieldState()
+
+    LaunchedEffect(selected) {
+        val newText = selected.joinToString(prefix = "[", postfix = "]")
+        if (textFieldState.text != newText) {
+            textFieldState.setTextAndPlaceCursorAtEnd(newText)
+        }
+    }
+
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = {
@@ -187,8 +196,7 @@ public fun MultiSelectChooser(
         modifier = Modifier.fillMaxWidth()
     ) {
         TextField(
-            value = selected.joinToString(prefix = "[", postfix = "]"),
-            onValueChange = {},
+            state = textFieldState,
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
         )

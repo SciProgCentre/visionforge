@@ -37,14 +37,6 @@ kscienceProject {
     publishTo("spc", "https://maven.sciprog.center/kscience")
     publishToCentral()
 
-    abiValidation {
-        filters{
-            exclude{
-                byNames.add("info.laht.threekt.**")
-            }
-        }
-    }
-
     readme.readmeTemplate = file("docs/templates/README-TEMPLATE.md")
 }
 

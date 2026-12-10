@@ -9,8 +9,18 @@ kotlin {
 }
 
 kscience {
-    js {
-        binaries.library()
+    js{
+        browser {
+            commonWebpackConfig{
+                cssSupport{
+                    enabled = true
+                }
+                scssSupport{
+                    enabled = true
+                }
+                sourceMaps = true
+            }
+        }
     }
 
     commonMain {

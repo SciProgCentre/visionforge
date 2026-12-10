@@ -49,7 +49,7 @@ internal fun createMeshLine(points: Array<Vector3>, width: Double, color: Color)
     MeshLine().lines(points.toFloat32Array()).lineWidth(width).sizeAttenuation(true).color(color).build()
 
 internal fun edgeSegments(geometry: BufferGeometry): Array<Array<Vector3>> {
-    val positions = geometry.getAttribute("position")
+    val positions = geometry.getAttribute("position") ?: return emptyArray()
     return Array(positions.count / 2) { segmentIndex ->
         Array(2) { pointIndex ->
             val index = segmentIndex * 2 + pointIndex

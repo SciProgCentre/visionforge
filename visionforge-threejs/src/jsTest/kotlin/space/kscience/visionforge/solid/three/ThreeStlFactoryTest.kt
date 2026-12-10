@@ -24,7 +24,7 @@ class ThreeStlFactoryTest {
         }
         try {
             val geometry = ThreeStlFactory.buildGeometry(StlUrlSolid(url))
-            assertEquals(3, geometry.getAttribute("position").count)
+            assertEquals(3, geometry.getAttribute("position")?.count)
             assertFalse(headers.has("array_1") as Boolean)
             assertFalse(headers.has("Access-Control-Allow-Origin") as Boolean)
         } finally {

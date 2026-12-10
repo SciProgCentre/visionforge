@@ -20,7 +20,8 @@ class ThreeMeshLineFactoryTest {
             color,
         )
 
-        assertTrue(line.geometry.getAttribute("position").count > 0)
+        val positions = line.geometry.getAttribute("position")
+        assertTrue(positions!= null && positions.count > 0)
         assertTrue(line.material.isMeshLineMaterial())
         assertEquals(color.getHex(), line.material.asDynamic().color.value.getHex() as Int)
         assertEquals(0.25, line.material.asDynamic().lineWidth.value as Double)
@@ -46,7 +47,8 @@ class ThreeMeshLineFactoryTest {
         val line = createEdgeMeshLine(geometry, 1.0, Color(0xffffff))
         assertNotNull(line)
         assertEquals(2, edgeSegments(geometry).size)
-        assertTrue(line.geometry.getAttribute("position").count > 0)
+        val positions = line.geometry.getAttribute("position")
+        assertTrue(positions != null && positions.count > 0)
         assertEquals(null, createEdgeMeshLine(BufferGeometry(), 1.0, Color(0xffffff)))
     }
 }
