@@ -9,6 +9,7 @@
 - Consumer bundle regression check for Makio MeshLine dependency resolution.
 
 ### Changed
+- Cap method in GeometryBuilder replaced with `face`
 - Migrated from OpenGl to WebGPURenderer in Three.js
 - Minimal JDK updated to 25
 - Three.js version updated to 0.187.0

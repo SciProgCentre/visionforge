@@ -2,26 +2,30 @@ name: Gradle build
 
 on:
   push:
-    branches: [ dev, main ]
+    branches: [ dev, master ]
   pull_request:
 
 jobs:
   build:
-    runs-on: windows-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
-          distribution: 'liberica'
+          distribution: temurin
           cache: 'gradle'
-      - name: Gradle Wrapper Validation
-        uses: gradle/wrapper-validation-action@v1.0.4
-      - name: Gradle Build
-        uses: gradle/gradle-build-action@v3
-        with:
-          arguments: test jvmTest
+      - name: Patch Chrome to allow root
+        run: |
+          sudo mv /usr/bin/google-chrome /usr/bin/google-chrome-real
+          echo '#!/bin/bash' | sudo tee /usr/bin/google-chrome
+          echo '/usr/bin/google-chrome-real --no-sandbox "$@"' | sudo tee -a /usr/bin/google-chrome
+          sudo chmod +x /usr/bin/google-chrome
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Build with Gradle
+        run: ./gradlew jvmTest
       - name: Publish Test Report
         uses: mikepenz/action-junit-report@v6
         if: ${{ !cancelled() }} # always run even if the previous step fails

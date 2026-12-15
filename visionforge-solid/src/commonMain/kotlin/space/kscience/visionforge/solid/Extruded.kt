@@ -51,7 +51,7 @@ public class Extruded(
         var lowerLayer = layers.first()
         var upperLayer: List<FloatVector3D>
 
-        geometryBuilder.cap(layers.first().reversed())
+        geometryBuilder.face(layers.first().reversed())
 
         for (i in (1 until layers.size)) {
             upperLayer = layers[i]
@@ -75,7 +75,7 @@ public class Extruded(
             lowerLayer = upperLayer
         }
 
-        geometryBuilder.cap(layers.last())
+        geometryBuilder.face(layers.last())
     }
 
     public class Builder(
