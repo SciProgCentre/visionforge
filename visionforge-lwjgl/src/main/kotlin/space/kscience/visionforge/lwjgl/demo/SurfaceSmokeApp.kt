@@ -1,0 +1,105 @@
+// LLM generated code: demonstrate live solid geometry and color updates in the desktop smoke app.
+package space.kscience.visionforge.lwjgl.demo
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.OutlinedButton
+import androidx.compose.material.Slider
+import androidx.compose.material.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import space.kscience.visionforge.lwjgl.LwjglSolidView
+import space.kscience.visionforge.solid.*
+
+/** Standalone window for exercising the embedded surface and live solid-scene updates. */
+public fun main(): Unit = application {
+    Window(
+        onCloseRequest = ::exitApplication,
+        title = "VisionForge LWJGL surface smoke test",
+    ) {
+        MaterialTheme {
+            var showSolid by remember { mutableStateOf(false) }
+            val scene = remember { LwjglDemoScene() }
+            var position by remember { mutableStateOf(1.15f) }
+            var colorIndex by remember { mutableStateOf(0) }
+            Column(Modifier.fillMaxSize()) {
+                OutlinedButton(
+                    onClick = { showSolid = !showSolid },
+                    modifier = Modifier.height(48.dp),
+                ) {
+                    Text(if (showSolid) "Show surface prototype" else "Show dynamic solid demo")
+                }
+                if (showSolid) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("Move the sphere: ${"%.2f".format(position)}")
+                        Slider(
+                            value = position,
+                            onValueChange = {
+                                position = it
+                                scene.moveSphere(it)
+                            },
+                            valueRange = -1.5f..1.5f,
+                        )
+                        OutlinedButton(onClick = { scene.toggleSphere() }) {
+                            Text(if (scene.hasSphere) "Remove sphere" else "Add sphere")
+                        }
+                        OutlinedButton(onClick = {
+                            colorIndex = (colorIndex + 1) % demoColors.size
+                            scene.setBoxColor(demoColors[colorIndex])
+                        }) {
+                            Text("Change box color: ${demoColors[colorIndex]}")
+                        }
+                    }
+                    LwjglSolidView(
+                        scene.solid,
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                } else {
+                    LwjglSurface(Modifier.weight(1f).fillMaxSize())
+                }
+            }
+        }
+    }
+}
+
+private val demoColors = listOf("slateblue", "orange", "teal")
+
+// LLM generated code: create a mutable demonstration scene for exercising renderer updates.
+internal class LwjglDemoScene {
+    val solid = SolidGroup()
+    private val box = Box(1f, 1f, 1f)
+    private val sphere = Sphere(0.55f)
+
+    var hasSphere: Boolean = true
+        private set
+
+    init {
+        solid["box"] = box
+        solid["sphere"] = sphere
+        box.color("slateblue")
+        sphere.color("orange")
+        sphere.x = 1.15f
+    }
+
+    fun moveSphere(x: Float) {
+        sphere.x = x
+    }
+
+    fun toggleSphere() {
+        hasSphere = !hasSphere
+        solid["sphere"] = if (hasSphere) sphere else null
+    }
+
+    fun setBoxColor(color: String) {
+        box.color(color)
+    }
+}

@@ -1,0 +1,60 @@
+package space.kscience.visionforge.lwjgl
+
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import space.kscience.dataforge.meta.asValue
+import space.kscience.dataforge.names.Name
+import space.kscience.visionforge.solid.SolidGroup
+import space.kscience.visionforge.solid.set
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// LLM generated code: verify recursive Vision scene observation, child subscription reconciliation, and cancellation.
+class VisionSceneObserverTest {
+    @Test
+    fun observesPropertiesAndStopsAfterClose() = runBlocking {
+        val solid = SolidGroup()
+        var changes = 0
+        val observer = VisionSceneObserver(solid, this) { changes++ }
+
+        solid.properties.setValue(Name.of("visible"), false.asValue())
+        yield()
+        assertEquals(1, changes)
+
+        observer.close()
+        solid.properties.setValue(Name.of("visible"), true.asValue())
+        yield()
+        assertEquals(1, changes)
+    }
+
+    @Test
+    fun observesAddedChildrenAndStopsObservingRemovedChildren() = runBlocking {
+        val solid = SolidGroup()
+        var changes = 0
+        val observer = VisionSceneObserver(solid, this) { changes++ }
+        val child = SolidGroup()
+        val nestedChild = SolidGroup()
+        child["nested"] = nestedChild
+
+        solid["child"] = child
+        yield()
+        assertEquals(1, changes)
+
+        child.properties.setValue(Name.of("visible"), false.asValue())
+        yield()
+        assertEquals(2, changes)
+
+        nestedChild.properties.setValue(Name.of("visible"), false.asValue())
+        yield()
+        assertEquals(3, changes)
+
+        solid["child"] = null
+        yield()
+        assertEquals(4, changes)
+        nestedChild.properties.setValue(Name.of("visible"), true.asValue())
+        yield()
+        assertEquals(4, changes)
+
+        observer.close()
+    }
+}

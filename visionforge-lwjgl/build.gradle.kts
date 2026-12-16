@@ -23,7 +23,7 @@ dependencies {
 compose {
     desktop {
         application {
-            mainClass = "space.kscience.visionforge.lwjgl.SurfaceSmokeAppKt"
+            mainClass = "space.kscience.visionforge.lwjgl.demo.SurfaceSmokeAppKt"
         }
     }
 }

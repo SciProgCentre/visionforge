@@ -8,6 +8,7 @@ import space.kscience.dataforge.meta.boolean
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.Vision
 import space.kscience.visionforge.solid.*
+import java.awt.EventQueue
 import java.awt.event.*
 import java.nio.FloatBuffer
 import java.util.logging.Logger
@@ -29,6 +30,10 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     private val camera = OrbitCamera(cameraOptions)
     private val defaultColor = RgbColor.BLUE
     private var vertexCount = 0
+    @Volatile
+    private var sceneDirty = false
+    @Volatile
+    private var disposed = false
     private var previousMouseX = 0
     private var previousMouseY = 0
 
@@ -68,7 +73,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         capabilities = GL.createCapabilities()
         GL11C.glEnable(GL11C.GL_DEPTH_TEST)
         createProgram()
-        uploadScene()
+        rebuildScene()
     }
 
     override fun beforeRender() {
@@ -111,7 +116,26 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         }
     }
 
+    internal fun refreshScene() {
+        if (disposed) return
+        sceneDirty = true
+        if (EventQueue.isDispatchThread()) {
+            requestRender()
+        } else {
+            EventQueue.invokeLater { if (!disposed) requestRender() }
+        }
+    }
+
+    internal fun disposeFromCompose() {
+        disposed = true
+        disposeCanvas()
+    }
+
     override fun paintGL() {
+        if (sceneDirty) {
+            sceneDirty = false
+            rebuildScene()
+        }
         val width = framebufferWidth.coerceAtLeast(1)
         val height = framebufferHeight.coerceAtLeast(1)
         GL11C.glViewport(0, 0, width, height)
@@ -137,18 +161,26 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         render()
     }
 
-    private fun uploadScene() {
+    private fun rebuildScene() {
         val triangles = ArrayList<Float>()
         visit(solid, "root", emptyList(), true, triangles)
         vertexCount = triangles.size / 6
-        if (vertexCount == 0) return
+        if (vertexCount == 0) {
+            if (vertexBuffer[0] != 0) {
+                GL30C.glBindVertexArray(vertexArray[0])
+                GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer[0])
+                GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, 0L, GL15C.GL_STATIC_DRAW)
+                GL30C.glBindVertexArray(0)
+            }
+            return
+        }
 
         val buffer: FloatBuffer = BufferUtils.createFloatBuffer(triangles.size)
         triangles.forEach(buffer::put)
         buffer.flip()
 
-        vertexArray[0] = GL30C.glGenVertexArrays()
-        vertexBuffer[0] = GL15C.glGenBuffers()
+        if (vertexArray[0] == 0) vertexArray[0] = GL30C.glGenVertexArrays()
+        if (vertexBuffer[0] == 0) vertexBuffer[0] = GL15C.glGenBuffers()
         GL30C.glBindVertexArray(vertexArray[0])
         GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer[0])
         GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, buffer, GL15C.GL_STATIC_DRAW)

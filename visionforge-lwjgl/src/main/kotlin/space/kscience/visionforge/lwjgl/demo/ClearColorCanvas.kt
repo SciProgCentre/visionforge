@@ -1,4 +1,4 @@
-package space.kscience.visionforge.lwjgl
+package space.kscience.visionforge.lwjgl.demo
 
 import org.lwjgl.opengl.GL
 import org.lwjgl.opengl.GL11C
