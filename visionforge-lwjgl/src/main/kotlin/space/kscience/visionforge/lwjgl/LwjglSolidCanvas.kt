@@ -340,6 +340,58 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     }
 
 
+    private fun appendTriangleMesh(
+        mesh: TriangleMesh,
+        transforms: List<SolidTransform>,
+        red: Float,
+        green: Float,
+        blue: Float,
+        opacity: Float,
+        opaqueTriangles: MutableList<Float>,
+        transparentTriangles: MutableList<Float>,
+        transparentItems: MutableList<TransparentDrawItem>,
+    ) {
+        val output = if (opacity < 1f) transparentTriangles else opaqueTriangles
+        val first = output.size / 7
+        var centerX = 0f
+        var centerY = 0f
+        var centerZ = 0f
+        for (index in mesh.vertices.indices step 3) {
+            val point = transforms.asReversed().fold(
+                Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
+            ) { current, transform -> transform.apply(current) }
+            output.add(point.x)
+            output.add(point.y)
+            output.add(point.z)
+            centerX += point.x
+            centerY += point.y
+            centerZ += point.z
+            output.add(red)
+            output.add(green)
+            output.add(blue)
+            output.add(opacity)
+        }
+        val count = mesh.vertices.size / 3
+        if (opacity < 1f && count > 0) {
+            transparentItems.add(
+                TransparentDrawItem(
+                    first = first,
+                    count = count,
+                    primitive = TransparentPrimitive.TRIANGLES,
+                    centerX = centerX / count,
+                    centerY = centerY / count,
+                    centerZ = centerZ / count,
+                ),
+            )
+        }
+    }
+
+    private fun Solid.toRenderableTriangleMesh(): TriangleMesh = when (this) {
+        is Composite -> toTriangleMesh()
+        is GeometrySolid -> toTriangleMesh()
+        else -> error("${this::class.simpleName} does not provide triangle geometry")
+    }
+
     private fun visit(
         node: Solid,
         path: String,
@@ -375,41 +427,18 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                 )
             }
             is LightSource -> Unit
-            is GeometrySolid -> try {
-                val mesh = node.toTriangleMesh()
-                val output = if (opacity < 1f) transparentTriangles else opaqueTriangles
-                val first = output.size / 7
-                var centerX = 0f
-                var centerY = 0f
-                var centerZ = 0f
-                for (index in mesh.vertices.indices step 3) {
-                    val point = transforms.asReversed().fold(
-                        Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
-                    ) { current, transform -> transform.apply(current) }
-                    output.add(point.x)
-                    output.add(point.y)
-                    output.add(point.z)
-                    centerX += point.x
-                    centerY += point.y
-                    centerZ += point.z
-                    output.add(red)
-                    output.add(green)
-                    output.add(blue)
-                    output.add(opacity)
-                }
-                val count = mesh.vertices.size / 3
-                if (opacity < 1f && count > 0) {
-                    transparentItems.add(
-                        TransparentDrawItem(
-                            first = first,
-                            count = count,
-                            primitive = TransparentPrimitive.TRIANGLES,
-                            centerX = centerX / count,
-                            centerY = centerY / count,
-                            centerZ = centerZ / count,
-                        ),
-                    )
-                }
+            is Composite, is GeometrySolid -> try {
+                appendTriangleMesh(
+                    mesh = node.toRenderableTriangleMesh(),
+                    transforms = transforms,
+                    red = red,
+                    green = green,
+                    blue = blue,
+                    opacity = opacity,
+                    opaqueTriangles = opaqueTriangles,
+                    transparentTriangles = transparentTriangles,
+                    transparentItems = transparentItems,
+                )
             } catch (exception: Exception) {
                 logger.warning("Could not build ${node::class.simpleName} at $path: ${exception.message}")
             }

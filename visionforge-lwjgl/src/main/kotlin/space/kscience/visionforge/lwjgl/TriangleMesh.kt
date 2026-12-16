@@ -1,9 +1,7 @@
 package space.kscience.visionforge.lwjgl
 
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
-import space.kscience.visionforge.solid.FloatVector3D
-import space.kscience.visionforge.solid.GeometryBuilder
-import space.kscience.visionforge.solid.GeometrySolid
+import space.kscience.visionforge.solid.*
 import kotlin.math.sqrt
 
 internal class TriangleMesh(
@@ -58,6 +56,8 @@ internal class TriangleMeshBuilder : GeometryBuilder<TriangleMesh> {
 }
 
 internal fun GeometrySolid.toTriangleMesh(): TriangleMesh = TriangleMeshBuilder().also(::toGeometry).build()
+
+internal fun Composite.toTriangleMesh(): TriangleMesh = TriangleMeshBuilder().also { it.composite(this) }.build()
 
 private fun FloatVector3D.normalizedOrNull(): FloatVector3D? {
     val length = sqrt(x * x + y * y + z * z)

@@ -7,7 +7,7 @@ plugins {
 
 dependencies {
     api(projects.visionforgeSolid)
-    implementation(projects.visionforgeComposeMultiplatform)
+    api(projects.visionforgeComposeMultiplatform)
     implementation(compose.desktop.currentOs)
     testImplementation(kotlin("test"))
 
