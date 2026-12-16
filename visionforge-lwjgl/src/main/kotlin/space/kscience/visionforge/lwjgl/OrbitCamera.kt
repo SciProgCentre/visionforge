@@ -1,0 +1,148 @@
+package space.kscience.visionforge.lwjgl
+
+import kotlin.math.*
+
+// LLM generated code: reusable perspective orbit-camera math for the LWJGL solid preview.
+internal class OrbitCamera(
+    private val minDistance: Float = 0.25f,
+    private val maxDistance: Float = 250f,
+    private val fieldOfView: Float = (PI / 4.0).toFloat(),
+) {
+    var targetX: Float = 0f
+        private set
+    var targetY: Float = 0f
+        private set
+    var targetZ: Float = 0f
+        private set
+
+    var yaw: Float = 0.65f
+        private set
+    var pitch: Float = 0.45f
+        private set
+    var distance: Float = 5f.coerceIn(minDistance, maxDistance)
+        private set
+
+    init {
+        require(minDistance.isFinite() && minDistance > 0f)
+        require(maxDistance.isFinite() && maxDistance >= minDistance)
+        require(fieldOfView.isFinite() && fieldOfView > 0f && fieldOfView < PI.toFloat())
+    }
+
+    fun orbit(deltaX: Float, deltaY: Float) {
+        if (!deltaX.isFinite() || !deltaY.isFinite()) return
+        yaw -= deltaX * ORBIT_SENSITIVITY
+        pitch = (pitch + deltaY * ORBIT_SENSITIVITY).coerceIn(-MAX_PITCH, MAX_PITCH)
+    }
+
+    fun pan(deltaX: Float, deltaY: Float, viewportHeight: Int) {
+        if (viewportHeight <= 0 || !deltaX.isFinite() || !deltaY.isFinite()) return
+        val basis = basis()
+        val worldUnitsPerPixel = 2f * distance * tan(fieldOfView / 2f) / viewportHeight
+        val horizontal = -deltaX * worldUnitsPerPixel
+        val vertical = deltaY * worldUnitsPerPixel
+        targetX += basis.rightX * horizontal + basis.upX * vertical
+        targetY += basis.rightY * horizontal + basis.upY * vertical
+        targetZ += basis.rightZ * horizontal + basis.upZ * vertical
+    }
+
+    fun zoom(wheelRotation: Float) {
+        if (!wheelRotation.isFinite()) return
+        distance = (distance * exp(wheelRotation * ZOOM_SENSITIVITY)).coerceIn(minDistance, maxDistance)
+    }
+
+    fun viewProjectionMatrix(viewportWidth: Int, viewportHeight: Int): FloatArray {
+        val aspect = if (viewportWidth > 0 && viewportHeight > 0) {
+            viewportWidth.toFloat() / viewportHeight
+        } else {
+            1f
+        }
+        val safeAspect = aspect.takeIf { it.isFinite() && it > 0f } ?: 1f
+        val basis = basis()
+        val eyeX = targetX + basis.offsetX
+        val eyeY = targetY + basis.offsetY
+        val eyeZ = targetZ + basis.offsetZ
+
+        val view = floatArrayOf(
+            basis.rightX, basis.upX, -basis.forwardX, 0f,
+            basis.rightY, basis.upY, -basis.forwardY, 0f,
+            basis.rightZ, basis.upZ, -basis.forwardZ, 0f,
+            -(basis.rightX * eyeX + basis.rightY * eyeY + basis.rightZ * eyeZ),
+            -(basis.upX * eyeX + basis.upY * eyeY + basis.upZ * eyeZ),
+            basis.forwardX * eyeX + basis.forwardY * eyeY + basis.forwardZ * eyeZ,
+            1f,
+        )
+        val focalLength = 1f / tan(fieldOfView / 2f)
+        val near = (distance * 0.001f).coerceAtLeast(0.001f)
+        val far = (distance * 100f).coerceAtLeast(near + 1f)
+        val projection = floatArrayOf(
+            focalLength / safeAspect, 0f, 0f, 0f,
+            0f, focalLength, 0f, 0f,
+            0f, 0f, (far + near) / (near - far), -1f,
+            0f, 0f, 2f * far * near / (near - far), 0f,
+        )
+        return multiply(projection, view)
+    }
+
+    private fun basis(): CameraBasis {
+        val cosPitch = cos(pitch)
+        val offsetX = distance * cosPitch * sin(yaw)
+        val offsetY = distance * sin(pitch)
+        val offsetZ = distance * cosPitch * cos(yaw)
+        val forwardX = -offsetX / distance
+        val forwardY = -offsetY / distance
+        val forwardZ = -offsetZ / distance
+        val rightX = -forwardZ
+        val rightZ = forwardX
+        val rightLength = sqrt(rightX * rightX + rightZ * rightZ).coerceAtLeast(1e-6f)
+        val normalizedRightX = rightX / rightLength
+        val normalizedRightZ = rightZ / rightLength
+        val upX = -normalizedRightZ * forwardY
+        val upY = normalizedRightZ * forwardX - normalizedRightX * forwardZ
+        val upZ = normalizedRightX * forwardY
+        return CameraBasis(
+            offsetX = offsetX,
+            offsetY = offsetY,
+            offsetZ = offsetZ,
+            forwardX = forwardX,
+            forwardY = forwardY,
+            forwardZ = forwardZ,
+            rightX = normalizedRightX,
+            rightY = 0f,
+            rightZ = normalizedRightZ,
+            upX = upX,
+            upY = upY,
+            upZ = upZ,
+        )
+    }
+
+    private fun multiply(left: FloatArray, right: FloatArray): FloatArray = FloatArray(16).also { result ->
+        for (column in 0..3) {
+            for (row in 0..3) {
+                var value = 0f
+                for (k in 0..3) value += left[k * 4 + row] * right[column * 4 + k]
+                result[column * 4 + row] = value
+            }
+        }
+    }
+
+    private data class CameraBasis(
+        val offsetX: Float,
+        val offsetY: Float,
+        val offsetZ: Float,
+        val forwardX: Float,
+        val forwardY: Float,
+        val forwardZ: Float,
+        val rightX: Float,
+        val rightY: Float,
+        val rightZ: Float,
+        val upX: Float,
+        val upY: Float,
+        val upZ: Float,
+    )
+
+    private companion object {
+        const val ORBIT_SENSITIVITY = 0.01f
+        const val ZOOM_SENSITIVITY = 0.12f
+        val MAX_PITCH: Float = (PI / 2.0 - 0.01).toFloat()
+    }
+}

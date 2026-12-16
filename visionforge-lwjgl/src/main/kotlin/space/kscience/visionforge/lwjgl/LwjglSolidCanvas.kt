@@ -1,0 +1,281 @@
+package space.kscience.visionforge.lwjgl
+
+import org.lwjgl.BufferUtils
+import org.lwjgl.opengl.*
+import org.lwjgl.opengl.awt.AWTGLCanvas
+import org.lwjgl.opengl.awt.GLData
+import space.kscience.dataforge.meta.boolean
+import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
+import space.kscience.visionforge.Vision
+import space.kscience.visionforge.solid.*
+import java.awt.event.*
+import java.nio.FloatBuffer
+import java.util.logging.Logger
+
+// LLM generated code: experimental OpenGL preview with perspective orbit-camera controls for GeometrySolid meshes.
+internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
+    GLData().apply {
+        depthSize = 24
+        majorVersion = 3
+        minorVersion = 2
+        versionPolicy = GLData.VersionPolicy.AT_LEAST
+    },
+) {
+    private var capabilities: GLCapabilities? = null
+    private var previousCapabilities: GLCapabilities? = null
+    private val vertexArray = intArrayOf(0)
+    private val vertexBuffer = intArrayOf(0)
+    private val shaderProgram = intArrayOf(0)
+    private val camera = OrbitCamera()
+    private var vertexCount = 0
+    private var previousMouseX = 0
+    private var previousMouseY = 0
+
+    init {
+        addComponentListener(object : ComponentAdapter() {
+            override fun componentResized(event: ComponentEvent) {
+                repaint()
+            }
+        })
+        addMouseListener(object : MouseAdapter() {
+            override fun mousePressed(event: MouseEvent) {
+                previousMouseX = event.x
+                previousMouseY = event.y
+            }
+        })
+        addMouseMotionListener(object : MouseAdapter() {
+            override fun mouseDragged(event: MouseEvent) {
+                val deltaX = (event.x - previousMouseX).toFloat()
+                val deltaY = (event.y - previousMouseY).toFloat()
+                previousMouseX = event.x
+                previousMouseY = event.y
+                when {
+                    event.modifiersEx and MouseEvent.BUTTON1_DOWN_MASK != 0 -> camera.orbit(deltaX, deltaY)
+                    event.modifiersEx and (MouseEvent.BUTTON2_DOWN_MASK or MouseEvent.BUTTON3_DOWN_MASK) != 0 ->
+                        camera.pan(deltaX, deltaY, height)
+                }
+                requestRender()
+            }
+        })
+        addMouseWheelListener { event: MouseWheelEvent ->
+            camera.zoom(event.preciseWheelRotation.toFloat())
+            requestRender()
+        }
+    }
+
+    override fun initGL() {
+        capabilities = GL.createCapabilities()
+        GL11C.glEnable(GL11C.GL_DEPTH_TEST)
+        createProgram()
+        uploadScene()
+    }
+
+    override fun beforeRender() {
+        previousCapabilities = try {
+            GL.getCapabilities()
+        } catch (_: IllegalStateException) {
+            null
+        }
+        super.beforeRender()
+        capabilities?.let(GL::setCapabilities)
+    }
+
+    override fun afterRender() {
+        try {
+            super.afterRender()
+        } finally {
+            GL.setCapabilities(previousCapabilities)
+            previousCapabilities = null
+        }
+    }
+
+    override fun disposeGL() {
+        if (shaderProgram[0] != 0) GL20C.glDeleteProgram(shaderProgram[0])
+        if (vertexBuffer[0] != 0) GL15C.glDeleteBuffers(vertexBuffer[0])
+        if (vertexArray[0] != 0) GL30C.glDeleteVertexArrays(vertexArray[0])
+        shaderProgram[0] = 0
+        vertexBuffer[0] = 0
+        vertexArray[0] = 0
+        capabilities = null
+    }
+
+    override fun paintGL() {
+        val width = framebufferWidth.coerceAtLeast(1)
+        val height = framebufferHeight.coerceAtLeast(1)
+        GL11C.glViewport(0, 0, width, height)
+        GL11C.glClearColor(0.08f, 0.09f, 0.12f, 1f)
+        GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT or GL11C.GL_DEPTH_BUFFER_BIT)
+        if (vertexCount > 0 && shaderProgram[0] != 0) {
+            GL20C.glUseProgram(shaderProgram[0])
+            GL30C.glBindVertexArray(vertexArray[0])
+            val matrix = BufferUtils.createFloatBuffer(16).put(camera.viewProjectionMatrix(width, height)).flip()
+            GL20C.glUniformMatrix4fv(
+                GL20C.glGetUniformLocation(shaderProgram[0], "viewProjection"),
+                false,
+                matrix,
+            )
+            GL11C.glDrawArrays(GL11C.GL_TRIANGLES, 0, vertexCount)
+            GL30C.glBindVertexArray(0)
+            GL20C.glUseProgram(0)
+        }
+        swapBuffers()
+    }
+
+    override fun requestRender() {
+        render()
+    }
+
+    private fun uploadScene() {
+        val triangles = ArrayList<Float>()
+        visit(solid, "root", emptyList(), true, triangles)
+        vertexCount = triangles.size / 3
+        if (vertexCount == 0) return
+
+        val buffer: FloatBuffer = BufferUtils.createFloatBuffer(triangles.size)
+        triangles.forEach(buffer::put)
+        buffer.flip()
+
+        vertexArray[0] = GL30C.glGenVertexArrays()
+        vertexBuffer[0] = GL15C.glGenBuffers()
+        GL30C.glBindVertexArray(vertexArray[0])
+        GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer[0])
+        GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, buffer, GL15C.GL_STATIC_DRAW)
+        GL20C.glVertexAttribPointer(0, 3, GL11C.GL_FLOAT, false, 0, 0L)
+        GL20C.glEnableVertexAttribArray(0)
+        GL30C.glBindVertexArray(0)
+    }
+
+    private fun visit(
+        node: Solid,
+        path: String,
+        parentTransforms: List<Transform>,
+        parentVisible: Boolean,
+        output: MutableList<Float>,
+    ) {
+        if (node.ignore == true) return
+        val visible = parentVisible && node.readProperty(Vision.VISIBLE_KEY, inherited = true).boolean != false
+        if (!visible) return
+        val transforms = parentTransforms + Transform.from(node)
+        when (node) {
+            is SolidGroup -> node.visions.forEach { (name, child) ->
+                visit(child, "$path/$name", transforms, visible, output)
+            }
+            is GeometrySolid -> try {
+                val mesh = node.toTriangleMesh()
+                for (index in mesh.vertices.indices step 3) {
+                    val point = transforms.asReversed().fold(
+                        Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
+                    ) { current, transform -> transform.apply(current) }
+                    output.add(point.x)
+                    output.add(point.y)
+                    output.add(point.z)
+                }
+            } catch (exception: Exception) {
+                logger.warning("Could not build ${node::class.simpleName} at $path: ${exception.message}")
+            }
+            else -> logger.warning("Unsupported solid ${node::class.simpleName} at $path")
+        }
+    }
+
+    private fun createProgram() {
+        val vertexShader = compileShader(
+            GL20C.GL_VERTEX_SHADER,
+            """
+                #version 150
+                in vec3 position;
+                uniform mat4 viewProjection;
+                out vec3 worldPosition;
+                void main() {
+                    worldPosition = position;
+                    gl_Position = viewProjection * vec4(position, 1.0);
+                }
+            """.trimIndent(),
+        )
+        val fragmentShader = compileShader(
+            GL20C.GL_FRAGMENT_SHADER,
+            """
+                #version 150
+                in vec3 worldPosition;
+                out vec4 color;
+                void main() {
+                    vec3 normal = normalize(cross(dFdx(worldPosition), dFdy(worldPosition)));
+                    vec3 lightDirection = normalize(vec3(-0.4, 0.7, 0.6));
+                    float diffuse = 0.25 + 0.75 * abs(dot(normal, lightDirection));
+                    color = vec4(vec3(0.35, 0.72, 0.96) * diffuse, 1.0);
+                }
+            """.trimIndent(),
+        )
+        shaderProgram[0] = GL20C.glCreateProgram()
+        GL20C.glAttachShader(shaderProgram[0], vertexShader)
+        GL20C.glAttachShader(shaderProgram[0], fragmentShader)
+        GL20C.glBindAttribLocation(shaderProgram[0], 0, "position")
+        GL20C.glLinkProgram(shaderProgram[0])
+        check(GL20C.glGetProgrami(shaderProgram[0], GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE) {
+            GL20C.glGetProgramInfoLog(shaderProgram[0])
+        }
+        GL20C.glDeleteShader(vertexShader)
+        GL20C.glDeleteShader(fragmentShader)
+    }
+
+    private fun compileShader(type: Int, source: String): Int = GL20C.glCreateShader(type).also { shader ->
+        GL20C.glShaderSource(shader, source)
+        GL20C.glCompileShader(shader)
+        check(GL20C.glGetShaderi(shader, GL20C.GL_COMPILE_STATUS) == GL11C.GL_TRUE) {
+            GL20C.glGetShaderInfoLog(shader)
+        }
+    }
+
+    private companion object {
+        val logger: Logger = Logger.getLogger(LwjglSolidCanvas::class.java.name)
+    }
+
+    private data class Transform(
+        val position: Float32Vector3D,
+        val rotation: Float32Vector3D,
+        val scale: Float32Vector3D,
+    ) {
+        fun apply(point: Float32Vector3D): Float32Vector3D {
+            var scaledX = point.x * scale.x
+            var scaledY = point.y * scale.y
+            var scaledZ = point.z * scale.z
+            val cosX = kotlin.math.cos(rotation.x)
+            val sinX = kotlin.math.sin(rotation.x)
+            val cosY = kotlin.math.cos(rotation.y)
+            val sinY = kotlin.math.sin(rotation.y)
+            val cosZ = kotlin.math.cos(rotation.z)
+            val sinZ = kotlin.math.sin(rotation.z)
+            val rotatedY = scaledY * cosX - scaledZ * sinX
+            val rotatedZ = scaledY * sinX + scaledZ * cosX
+            scaledY = rotatedY
+            scaledZ = rotatedZ
+            val rotatedX = scaledX * cosY + scaledZ * sinY
+            val rotatedY2 = -scaledX * sinY + scaledZ * cosY
+            scaledX = rotatedX
+            scaledZ = rotatedY2
+            val rotatedX2 = scaledX * cosZ - scaledY * sinZ
+            val rotatedY3 = scaledX * sinZ + scaledY * cosZ
+            return Float32Vector3D(
+                rotatedX2 + position.x,
+                rotatedY3 + position.y,
+                scaledZ + position.z,
+            )
+        }
+
+        companion object {
+            fun from(solid: Solid): Transform {
+                val position = solid.position ?: Float32Vector3D(solid.x.toFloat(), solid.y.toFloat(), solid.z.toFloat())
+                val rotation = solid.rotation ?: Float32Vector3D(
+                    solid.rotationX.toFloat(),
+                    solid.rotationY.toFloat(),
+                    solid.rotationZ.toFloat(),
+                )
+                val scale = solid.scale ?: Float32Vector3D(
+                    solid.scaleX.toFloat(),
+                    solid.scaleY.toFloat(),
+                    solid.scaleZ.toFloat(),
+                )
+                return Transform(position, rotation, scale)
+            }
+        }
+    }
+}

@@ -47,6 +47,7 @@ include(
     ":visionforge-compose-html",
     ":visionforge-compose-multiplatform",
     ":visionforge-solid",
+    ":visionforge-lwjgl",
     ":visionforge-threejs",
     ":visionforge-threejs:visionforge-threejs-server",
     ":visionforge-hep",
