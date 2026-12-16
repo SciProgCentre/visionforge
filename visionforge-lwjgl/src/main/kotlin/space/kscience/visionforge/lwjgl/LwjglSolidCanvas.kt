@@ -4,6 +4,8 @@ import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.*
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.lwjgl.opengl.awt.GLData
+import space.kscience.dataforge.meta.number
+import space.kscience.dataforge.names.Name
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.solid.*
 import java.awt.EventQueue
@@ -40,6 +42,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     private var lineBatches: List<LineDrawBatch> = emptyList()
     private var opaqueLineVertexCount = 0
     private val lineWidthRange = BufferUtils.createFloatBuffer(2)
+    private val meshCache = TriangleMeshCache()
     @Volatile
     private var sceneDirty = false
     @Volatile
@@ -248,6 +251,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     }
 
     private fun rebuildScene() {
+        meshCache.clear()
         ambientLighting = resolveAmbientLighting(solid.collectAmbientLights())
         pointLights = solid.collectPointLights().take(MAX_POINT_LIGHTS)
         val opaqueTriangles = ArrayList<Float>()
@@ -403,17 +407,28 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         transparentLines: MutableMap<Float, MutableList<Float>>,
         transparentItems: MutableList<TransparentDrawItem>,
     ) {
-        val visible = node.isEffectivelyVisible(parentVisible)
+        val source = try {
+            node.renderSource()
+        } catch (exception: Exception) {
+            logger.warning("Could not resolve ${node::class.simpleName} at $path: ${exception.message}")
+            return
+        }
+        val visible = try {
+            node.isEffectivelyVisible(parentVisible)
+        } catch (exception: Exception) {
+            logger.warning("Could not determine visibility for ${node::class.simpleName} at $path: ${exception.message}")
+            return
+        }
         if (!visible) return
-        val transforms = parentTransforms + SolidTransform.from(node)
+        val transforms = parentTransforms + SolidTransform.from(node, source)
         (val color, val usedFallback) = node.resolveMaterialColor(defaultColor)
         if (usedFallback) {
             logger.warning("Invalid material color at $path; using the default blue")
         }
         (val red, val green, val blue) = color
         val opacity = node.resolveMaterialOpacity()
-        when (node) {
-            is SolidGroup -> node.visions.forEach { (name, child) ->
+        when {
+            node is SolidContainer && source is SolidContainer -> node.visions.forEach { (name, child) ->
                 visit(
                     node = child,
                     path = "$path/$name",
@@ -426,10 +441,15 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                     transparentItems = transparentItems,
                 )
             }
-            is LightSource -> Unit
-            is Composite, is GeometrySolid -> try {
+            source is LightSource -> if (source !== node) {
+                logger.warning("Referenced light ${source::class.simpleName} at $path is not rendered as a light")
+            }
+            source is Composite || source is GeometrySolid -> try {
+                if (source !== node && node.properties[Solid.GEOMETRY_KEY] != null) {
+                    logger.warning("Geometry overrides on ${node::class.simpleName} at $path are ignored")
+                }
                 appendTriangleMesh(
-                    mesh = node.toRenderableTriangleMesh(),
+                    mesh = meshCache.getOrBuild(source) { it.toRenderableTriangleMesh() },
                     transforms = transforms,
                     red = red,
                     green = green,
@@ -440,13 +460,14 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                     transparentItems = transparentItems,
                 )
             } catch (exception: Exception) {
-                logger.warning("Could not build ${node::class.simpleName} at $path: ${exception.message}")
+                logger.warning("Could not build ${source::class.simpleName} at $path: ${exception.message}")
             }
-            is PolyLine -> {
-                val mesh = node.toLineMesh()
+            source is PolyLine -> {
+                val mesh = source.toLineMesh()
                 val minWidth = lineWidthRange.get(0)
                 val maxWidth = lineWidthRange.get(1)
-                val requestedWidth = node.thickness.toFloat().takeIf(Float::isFinite) ?: 1f
+                val requestedWidth = node.readProperty(Name.of("thickness"), inherited = false).number
+                    ?.toFloat()?.takeIf(Float::isFinite) ?: source.thickness.toFloat()
                 val width = requestedWidth.coerceIn(minWidth, maxWidth)
                 val lineOutput = if (opacity < 1f) transparentLines else opaqueLines
                 val lineVertices = lineOutput.getOrPut(width) { ArrayList() }
@@ -463,7 +484,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                     lineVertices.add(opacity)
                 }
             }
-            else -> logger.warning("Unsupported solid ${node::class.simpleName} at $path")
+            else -> logger.warning("Unsupported solid ${source::class.simpleName} at $path")
         }
     }
 

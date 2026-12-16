@@ -4,8 +4,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import space.kscience.dataforge.meta.asValue
 import space.kscience.dataforge.names.Name
-import space.kscience.visionforge.solid.SolidGroup
-import space.kscience.visionforge.solid.set
+import space.kscience.visionforge.solid.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -54,6 +53,27 @@ class VisionSceneObserverTest {
         nestedChild.properties.setValue(Name.of("visible"), true.asValue())
         yield()
         assertEquals(4, changes)
+
+        observer.close()
+    }
+
+    @Test
+    fun observesReferencePrototypeAndInstanceOverrides() = runBlocking {
+        val prototype = Box(1f, 1f, 1f)
+        val scene = SolidGroup().apply {
+            prototypes { set("model", prototype) }
+        }
+        val reference = scene.ref(Name.parse("model"), "instance")
+        var changes = 0
+        val observer = VisionSceneObserver(scene, this) { changes++ }
+
+        prototype.x = 1f
+        yield()
+        assertEquals(1, changes)
+
+        reference.x = 2f
+        yield()
+        assertEquals(2, changes)
 
         observer.close()
     }

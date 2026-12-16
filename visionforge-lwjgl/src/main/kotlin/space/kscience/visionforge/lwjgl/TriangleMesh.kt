@@ -1,7 +1,9 @@
 package space.kscience.visionforge.lwjgl
 
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
+import space.kscience.visionforge.Vision
 import space.kscience.visionforge.solid.*
+import java.util.*
 import kotlin.math.sqrt
 
 internal class TriangleMesh(
@@ -58,6 +60,28 @@ internal class TriangleMeshBuilder : GeometryBuilder<TriangleMesh> {
 internal fun GeometrySolid.toTriangleMesh(): TriangleMesh = TriangleMeshBuilder().also(::toGeometry).build()
 
 internal fun Composite.toTriangleMesh(): TriangleMesh = TriangleMeshBuilder().also { it.composite(this) }.build()
+
+internal fun Solid.renderSource(): Solid {
+    var current = this
+    val visited = IdentityHashMap<Solid, Boolean>()
+    while (visited.put(current, true) == null) {
+        val next = (current as Vision).prototype
+        if (next === current) return current
+        current = next
+    }
+    error("Cyclic solid reference at ${this::class.simpleName}")
+}
+
+internal class TriangleMeshCache {
+    private val meshes = IdentityHashMap<Solid, TriangleMesh>()
+
+    fun getOrBuild(solid: Solid, build: (Solid) -> TriangleMesh): TriangleMesh =
+        meshes[solid] ?: build(solid).also { meshes[solid] = it }
+
+    fun clear() {
+        meshes.clear()
+    }
+}
 
 private fun FloatVector3D.normalizedOrNull(): FloatVector3D? {
     val length = sqrt(x * x + y * y + z * z)

@@ -1,6 +1,7 @@
 package space.kscience.visionforge.lwjgl
 
 import space.kscience.dataforge.meta.boolean
+import space.kscience.dataforge.meta.number
 import space.kscience.dataforge.names.Name
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.Vision
@@ -24,14 +25,32 @@ internal fun Solid.collectPointLights(
     parentTransforms: List<SolidTransform> = emptyList(),
     parentVisible: Boolean = true,
 ): List<PointLightContribution> {
-    val visible = isEffectivelyVisible(parentVisible)
+    val source = try {
+        renderSource()
+    } catch (_: Exception) {
+        return emptyList()
+    }
+    val visible = try {
+        isEffectivelyVisible(parentVisible)
+    } catch (_: Exception) {
+        false
+    }
     if (!visible) return emptyList()
-    val transforms = parentTransforms + SolidTransform.from(this)
-    return when (this) {
-        is space.kscience.visionforge.solid.SolidGroup -> visions.values.flatMap { child ->
+    val transforms = parentTransforms + SolidTransform.from(this, source)
+    return when {
+        source is SolidContainer -> (this as? SolidContainer)?.visions?.values.orEmpty().flatMap { child ->
             child.collectPointLights(transforms, visible)
         }
-        is PointLightSource -> listOfNotNull(toContribution(transforms))
+        source is LightSource && source !== this -> emptyList()
+        source is PointLightSource -> listOfNotNull(
+            source.toContribution(transforms)?.let { contribution ->
+                contribution.copy(
+                    intensity = (readProperty(LightSource.INTENSITY_KEY, inherited = false).number?.toFloat()
+                        ?: contribution.intensity).takeIf(Float::isFinite)?.coerceIn(0f, 16f) ?: 0f,
+                    color = readProperty(Name.of("color"), inherited = false)?.toRgbColor() ?: contribution.color,
+                ).takeIf { it.intensity > 0f }
+            },
+        )
         else -> emptyList()
     }
 }
@@ -80,18 +99,37 @@ internal data class SolidTransform(
     }
 
     companion object {
-        fun from(solid: Solid): SolidTransform {
-            val position = solid.position ?: Float32Vector3D(solid.x.toFloat(), solid.y.toFloat(), solid.z.toFloat())
-            val rotation = solid.rotation ?: Float32Vector3D(
-                solid.rotationX.toFloat(),
-                solid.rotationY.toFloat(),
-                solid.rotationZ.toFloat(),
+        fun from(solid: Solid, source: Solid = solid): SolidTransform {
+            val position = source.position ?: Float32Vector3D(source.x.toFloat(), source.y.toFloat(), source.z.toFloat())
+            val rotation = source.rotation ?: Float32Vector3D(
+                source.rotationX.toFloat(),
+                source.rotationY.toFloat(),
+                source.rotationZ.toFloat(),
             )
-            val scale = solid.scale ?: Float32Vector3D(
-                solid.scaleX.toFloat(),
-                solid.scaleY.toFloat(),
-                solid.scaleZ.toFloat(),
+            val scale = source.scale ?: Float32Vector3D(
+                source.scaleX.toFloat(),
+                source.scaleY.toFloat(),
+                source.scaleZ.toFloat(),
             )
+            if (solid !== source) {
+                return SolidTransform(
+                    position = Float32Vector3D(
+                        solid.readProperty(Solid.X_POSITION_KEY, inherited = false).number?.toFloat() ?: position.x,
+                        solid.readProperty(Solid.Y_POSITION_KEY, inherited = false).number?.toFloat() ?: position.y,
+                        solid.readProperty(Solid.Z_POSITION_KEY, inherited = false).number?.toFloat() ?: position.z,
+                    ),
+                    rotation = Float32Vector3D(
+                        solid.readProperty(Solid.X_ROTATION_KEY, inherited = false).number?.toFloat() ?: rotation.x,
+                        solid.readProperty(Solid.Y_ROTATION_KEY, inherited = false).number?.toFloat() ?: rotation.y,
+                        solid.readProperty(Solid.Z_ROTATION_KEY, inherited = false).number?.toFloat() ?: rotation.z,
+                    ),
+                    scale = Float32Vector3D(
+                        solid.readProperty(Solid.X_SCALE_KEY, inherited = false).number?.toFloat() ?: scale.x,
+                        solid.readProperty(Solid.Y_SCALE_KEY, inherited = false).number?.toFloat() ?: scale.y,
+                        solid.readProperty(Solid.Z_SCALE_KEY, inherited = false).number?.toFloat() ?: scale.z,
+                    ),
+                )
+            }
             return SolidTransform(position, rotation, scale)
         }
     }

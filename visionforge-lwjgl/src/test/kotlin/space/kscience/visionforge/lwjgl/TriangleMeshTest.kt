@@ -1,12 +1,9 @@
 package space.kscience.visionforge.lwjgl
 
 import space.kscience.visionforge.solid.*
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.*
 
-// LLM generated code: cover triangle conversion for primitive and CSG composite solids.
+// LLM generated code: cover primitive, CSG composite and referenced-prototype mesh conversion.
 class TriangleMeshTest {
     @Test
     fun boxProducesFlatTrianglesWithUnitNormals() {
@@ -60,5 +57,58 @@ class TriangleMeshTest {
 
         val exception = assertFailsWith<IllegalArgumentException> { composite.toTriangleMesh() }
         assertTrue(exception.message.orEmpty().contains("Second solid must be GeometrySolid"))
+    }
+
+    @Test
+    fun referencesResolvePrototypeAndReuseMeshWithinSceneBuild() {
+        val prototype = Box(1f, 2f, 3f)
+        val scene = SolidGroup().apply {
+            prototypes { set("shared", prototype) }
+        }
+        val first = scene.ref(space.kscience.dataforge.names.Name.parse("shared"), "first")
+        val second = scene.ref(space.kscience.dataforge.names.Name.parse("shared"), "second")
+        first.x = -2f
+        second.x = 2f
+        val cache = TriangleMeshCache()
+        var builds = 0
+
+        val firstMesh = cache.getOrBuild(first.renderSource()) {
+            builds++
+            (it as GeometrySolid).toTriangleMesh()
+        }
+        val secondMesh = cache.getOrBuild(second.renderSource()) {
+            builds++
+            (it as GeometrySolid).toTriangleMesh()
+        }
+
+        assertSame(prototype, first.renderSource())
+        assertSame(firstMesh, secondMesh)
+        assertEquals(1, builds)
+        assertEquals(-2f, SolidTransform.from(first, prototype).position.x)
+        assertEquals(2f, SolidTransform.from(second, prototype).position.x)
+    }
+
+    @Test
+    fun referenceCanResolveChildPrototypeWithoutRetainingWrapper() {
+        val child = Box(1f, 1f, 1f)
+        val scene = SolidGroup().apply {
+            prototypes {
+                solidGroup("model") { set("child", child) }
+            }
+        }
+        val reference = scene.ref(space.kscience.dataforge.names.Name.parse("model"), "instance")
+        val childWrapper = reference.getVision(space.kscience.dataforge.names.Name.parse("child"))!!
+
+        assertSame(child, childWrapper.renderSource())
+        assertEquals(36, (childWrapper.renderSource() as GeometrySolid).toTriangleMesh().vertexCount)
+    }
+
+    @Test
+    fun unresolvedReferenceReportsPrototypeFailure() {
+        val scene = SolidGroup()
+        val reference = scene.ref(space.kscience.dataforge.names.Name.parse("missing"), "missing")
+
+        val exception = assertFailsWith<IllegalStateException> { reference.renderSource() }
+        assertTrue(exception.message.orEmpty().contains("Prototype with name"))
     }
 }
