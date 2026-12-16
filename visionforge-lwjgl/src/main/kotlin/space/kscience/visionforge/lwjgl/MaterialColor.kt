@@ -11,13 +11,17 @@ import java.lang.reflect.Modifier
 internal data class RgbColor(val red: Float, val green: Float, val blue: Float) {
     companion object {
         val BLUE = RgbColor(0.35f, 0.72f, 0.96f)
+        val WHITE = RgbColor(1f, 1f, 1f)
     }
 }
 
 internal data class MaterialColorResolution(val color: RgbColor, val usedFallback: Boolean)
 
-internal fun Solid.resolveMaterialColor(fallback: RgbColor = RgbColor.BLUE): MaterialColorResolution {
-    val meta = readProperty(SolidMaterial.MATERIAL_COLOR_KEY, inherited = true)
+internal fun Solid.resolveMaterialColor(
+    fallback: RgbColor = RgbColor.BLUE,
+    inherited: Boolean = true,
+): MaterialColorResolution {
+    val meta = readProperty(SolidMaterial.MATERIAL_COLOR_KEY, inherited = inherited)
         ?: return MaterialColorResolution(fallback, usedFallback = false)
     if (meta.value == null && !meta.hasColorComponents()) {
         return MaterialColorResolution(fallback, usedFallback = false)

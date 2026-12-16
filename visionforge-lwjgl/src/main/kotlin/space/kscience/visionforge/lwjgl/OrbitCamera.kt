@@ -38,13 +38,13 @@ internal class OrbitCamera(
 
     fun pan(deltaX: Float, deltaY: Float, viewportHeight: Int) {
         if (viewportHeight <= 0 || !deltaX.isFinite() || !deltaY.isFinite()) return
-        val basis = basis()
+        (val rightX, val rightY, val rightZ, val upX, val upY, val upZ) = basis()
         val worldUnitsPerPixel = 2f * distance * tan(fieldOfView / 2f) / viewportHeight
         val horizontal = -deltaX * worldUnitsPerPixel
         val vertical = deltaY * worldUnitsPerPixel
-        targetX += basis.rightX * horizontal + basis.upX * vertical
-        targetY += basis.rightY * horizontal + basis.upY * vertical
-        targetZ += basis.rightZ * horizontal + basis.upZ * vertical
+        targetX += rightX * horizontal + upX * vertical
+        targetY += rightY * horizontal + upY * vertical
+        targetZ += rightZ * horizontal + upZ * vertical
     }
 
     fun zoom(wheelRotation: Float) {

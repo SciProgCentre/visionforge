@@ -30,6 +30,7 @@ public fun main(): Unit = application {
             var position by remember { mutableStateOf(1.15f) }
             var colorIndex by remember { mutableStateOf(0) }
             var translucent by remember { mutableStateOf(false) }
+            var ambientColorIndex by remember { mutableStateOf(0) }
             Column(Modifier.fillMaxSize()) {
                 OutlinedButton(
                     onClick = { showSolid = !showSolid },
@@ -66,6 +67,12 @@ public fun main(): Unit = application {
                         }) {
                             Text(if (translucent) "Make sphere opaque" else "Make sphere translucent")
                         }
+                        OutlinedButton(onClick = {
+                            ambientColorIndex = (ambientColorIndex + 1) % ambientColors.size
+                            scene.setAmbientColor(ambientColors[ambientColorIndex])
+                        }) {
+                            Text("Change ambient light: ${ambientColors[ambientColorIndex]}")
+                        }
                     }
                     LwjglSolidView(
                         scene.solid,
@@ -80,12 +87,14 @@ public fun main(): Unit = application {
 }
 
 private val demoColors = listOf("slateblue", "orange", "teal")
+private val ambientColors = listOf("white", "gold", "deepskyblue")
 
 // LLM generated code: create a mutable demonstration scene for exercising renderer updates.
 internal class LwjglDemoScene {
     val solid = SolidGroup()
     private val box = Box(1f, 1f, 1f)
     private val sphere = Sphere(0.55f)
+    private val ambient = AmbientLightSource()
 
     var hasSphere: Boolean = true
         private set
@@ -93,6 +102,7 @@ internal class LwjglDemoScene {
     init {
         solid["box"] = box
         solid["sphere"] = sphere
+        solid["ambient"] = ambient
         solid["line"] = PolyLine(
             listOf(
                 Float32Vector3D(-1.5f, -0.8f, 0.8f),
@@ -123,5 +133,9 @@ internal class LwjglDemoScene {
 
     fun setSphereOpacity(opacity: Float) {
         sphere.opacity = opacity
+    }
+
+    fun setAmbientColor(color: String) {
+        ambient.color(color)
     }
 }

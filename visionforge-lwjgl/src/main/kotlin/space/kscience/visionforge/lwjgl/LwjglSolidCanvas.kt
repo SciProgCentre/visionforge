@@ -35,6 +35,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     private val transparentLineVertexBuffer = intArrayOf(0)
     private val camera = OrbitCamera(cameraOptions)
     private val defaultColor = RgbColor.BLUE
+    private var ambientLighting = RgbColor(0f, 0f, 0f)
     private var vertexCount = 0
     private var transparentDrawItems: List<TransparentDrawItem> = emptyList()
     private var lineBatches: List<LineDrawBatch> = emptyList()
@@ -189,7 +190,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
             transparentDrawItems.backToFront { item ->
                 camera.depth(item.centerX, item.centerY, item.centerZ)
             }.forEach { item ->
-                val (program, array) = when (item.primitive) {
+                val [program, array] = when (item.primitive) {
                     TransparentPrimitive.TRIANGLES -> shaderProgram[0] to transparentVertexArray[0]
                     TransparentPrimitive.LINES -> lineShaderProgram[0] to transparentLineVertexArray[0]
                 }
@@ -210,6 +211,10 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         GL30C.glBindVertexArray(array)
         val matrix = BufferUtils.createFloatBuffer(16).put(camera.viewProjectionMatrix(width, height)).flip()
         GL20C.glUniformMatrix4fv(GL20C.glGetUniformLocation(program, "viewProjection"), false, matrix)
+        val ambientLocation = GL20C.glGetUniformLocation(program, "ambientLighting")
+        if (ambientLocation >= 0) {
+            GL20C.glUniform3f(ambientLocation, ambientLighting.red, ambientLighting.green, ambientLighting.blue)
+        }
     }
 
     private fun unbindProgram() {
@@ -222,6 +227,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     }
 
     private fun rebuildScene() {
+        ambientLighting = resolveAmbientLighting(solid.collectAmbientLights())
         val opaqueTriangles = ArrayList<Float>()
         val transparentTriangles = ArrayList<Float>()
         val opaqueLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
@@ -327,26 +333,27 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         val visible = parentVisible && node.readProperty(Vision.VISIBLE_KEY, inherited = true).boolean != false
         if (!visible) return
         val transforms = parentTransforms + Transform.from(node)
-        val colorResolution = node.resolveMaterialColor(defaultColor)
-        if (colorResolution.usedFallback) {
+        (val color, val usedFallback) = node.resolveMaterialColor(defaultColor)
+        if (usedFallback) {
             logger.warning("Invalid material color at $path; using the default blue")
         }
-        val color = colorResolution.color
+        (val red, val green, val blue) = color
         val opacity = node.resolveMaterialOpacity()
         when (node) {
             is SolidGroup -> node.visions.forEach { (name, child) ->
                 visit(
-                    child,
-                    "$path/$name",
-                    transforms,
-                    visible,
-                    opaqueTriangles,
-                    transparentTriangles,
-                    opaqueLines,
-                    transparentLines,
-                    transparentItems,
+                    node = child,
+                    path = "$path/$name",
+                    parentTransforms = transforms,
+                    parentVisible = true,
+                    opaqueTriangles = opaqueTriangles,
+                    transparentTriangles = transparentTriangles,
+                    opaqueLines = opaqueLines,
+                    transparentLines = transparentLines,
+                    transparentItems = transparentItems,
                 )
             }
+            is LightSource -> Unit
             is GeometrySolid -> try {
                 val mesh = node.toTriangleMesh()
                 val output = if (opacity < 1f) transparentTriangles else opaqueTriangles
@@ -364,9 +371,9 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                     centerX += point.x
                     centerY += point.y
                     centerZ += point.z
-                    output.add(color.red)
-                    output.add(color.green)
-                    output.add(color.blue)
+                    output.add(red)
+                    output.add(green)
+                    output.add(blue)
                     output.add(opacity)
                 }
                 val count = mesh.vertices.size / 3
@@ -400,9 +407,9 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                     lineVertices.add(point.x)
                     lineVertices.add(point.y)
                     lineVertices.add(point.z)
-                    lineVertices.add(color.red)
-                    lineVertices.add(color.green)
-                    lineVertices.add(color.blue)
+                    lineVertices.add(red)
+                    lineVertices.add(green)
+                    lineVertices.add(blue)
                     lineVertices.add(opacity)
                 }
             }
@@ -472,12 +479,13 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                 #version 150
                 in vec3 worldPosition;
                 in vec4 materialColor;
+                uniform vec3 ambientLighting;
                 out vec4 color;
                 void main() {
                     vec3 normal = normalize(cross(dFdx(worldPosition), dFdy(worldPosition)));
                     vec3 lightDirection = normalize(vec3(-0.4, 0.7, 0.6));
-                    float diffuse = 0.25 + 0.75 * abs(dot(normal, lightDirection));
-                    color = vec4(materialColor.rgb * diffuse, materialColor.a);
+                    vec3 diffuse = vec3(0.25 + 0.75 * abs(dot(normal, lightDirection)));
+                    color = vec4(materialColor.rgb * clamp(diffuse + ambientLighting, 0.0, 1.0), materialColor.a);
                 }
             """.trimIndent(),
         )

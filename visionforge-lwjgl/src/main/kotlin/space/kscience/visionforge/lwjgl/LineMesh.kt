@@ -3,7 +3,7 @@ package space.kscience.visionforge.lwjgl
 import space.kscience.visionforge.solid.PolyLine
 
 // LLM generated code: convert finite non-degenerate polyline segments into renderer-neutral vertex data.
-internal data class LineMesh(val vertices: FloatArray) {
+internal class LineMesh(val vertices: FloatArray) {
     val vertexCount: Int get() = vertices.size / 3
 }
 

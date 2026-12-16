@@ -6,7 +6,7 @@ import space.kscience.visionforge.solid.GeometryBuilder
 import space.kscience.visionforge.solid.GeometrySolid
 import kotlin.math.sqrt
 
-internal data class TriangleMesh(
+internal class TriangleMesh(
     val vertices: FloatArray,
     val normals: FloatArray,
 ) {
