@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.lwjgl.LwjglSolidView
 import space.kscience.visionforge.solid.*
 
@@ -85,6 +86,16 @@ internal class LwjglDemoScene {
     init {
         solid["box"] = box
         solid["sphere"] = sphere
+        solid["line"] = PolyLine(
+            listOf(
+                Float32Vector3D(-1.5f, -0.8f, 0.8f),
+                Float32Vector3D(0f, -0.8f, 1.2f),
+                Float32Vector3D(1.5f, -0.8f, 0.8f),
+            ),
+        ).apply {
+            thickness = 3
+            color("white")
+        }
         box.color("slateblue")
         sphere.color("orange")
         sphere.x = 1.15f

@@ -13,7 +13,7 @@ import java.awt.event.*
 import java.nio.FloatBuffer
 import java.util.logging.Logger
 
-// LLM generated code: experimental OpenGL preview with perspective orbit-camera controls for GeometrySolid meshes.
+// LLM generated code: experimental OpenGL preview for triangle meshes and polyline solids with orbit-camera controls.
 internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCameraOptions) : AWTGLCanvas(
     GLData().apply {
         depthSize = 24
@@ -27,9 +27,15 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     private val vertexArray = intArrayOf(0)
     private val vertexBuffer = intArrayOf(0)
     private val shaderProgram = intArrayOf(0)
+    private val lineVertexArray = intArrayOf(0)
+    private val lineVertexBuffer = intArrayOf(0)
+    private val lineShaderProgram = intArrayOf(0)
     private val camera = OrbitCamera(cameraOptions)
     private val defaultColor = RgbColor.BLUE
     private var vertexCount = 0
+    private var lineBatches: List<LineDrawBatch> = emptyList()
+    private var lineVertexCount = 0
+    private val lineWidthRange = BufferUtils.createFloatBuffer(2)
     @Volatile
     private var sceneDirty = false
     @Volatile
@@ -73,6 +79,8 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         capabilities = GL.createCapabilities()
         GL11C.glEnable(GL11C.GL_DEPTH_TEST)
         createProgram()
+        createLineProgram()
+        GL11C.glGetFloatv(ALIASED_LINE_WIDTH_RANGE, lineWidthRange)
         rebuildScene()
     }
 
@@ -107,10 +115,16 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
             if (shaderProgram[0] != 0) GL20C.glDeleteProgram(shaderProgram[0])
             if (vertexBuffer[0] != 0) GL15C.glDeleteBuffers(vertexBuffer[0])
             if (vertexArray[0] != 0) GL30C.glDeleteVertexArrays(vertexArray[0])
+            if (lineShaderProgram[0] != 0) GL20C.glDeleteProgram(lineShaderProgram[0])
+            if (lineVertexBuffer[0] != 0) GL15C.glDeleteBuffers(lineVertexBuffer[0])
+            if (lineVertexArray[0] != 0) GL30C.glDeleteVertexArrays(lineVertexArray[0])
         } finally {
             shaderProgram[0] = 0
             vertexBuffer[0] = 0
             vertexArray[0] = 0
+            lineShaderProgram[0] = 0
+            lineVertexBuffer[0] = 0
+            lineVertexArray[0] = 0
             capabilities = null
             GL.setCapabilities(previous)
         }
@@ -154,6 +168,22 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
             GL30C.glBindVertexArray(0)
             GL20C.glUseProgram(0)
         }
+        if (lineVertexCount > 0 && lineShaderProgram[0] != 0) {
+            GL20C.glUseProgram(lineShaderProgram[0])
+            GL30C.glBindVertexArray(lineVertexArray[0])
+            val matrix = BufferUtils.createFloatBuffer(16).put(camera.viewProjectionMatrix(width, height)).flip()
+            GL20C.glUniformMatrix4fv(
+                GL20C.glGetUniformLocation(lineShaderProgram[0], "viewProjection"),
+                false,
+                matrix,
+            )
+            lineBatches.forEach { batch ->
+                GL11C.glLineWidth(batch.width)
+                GL11C.glDrawArrays(GL11C.GL_LINES, batch.first, batch.count)
+            }
+            GL30C.glBindVertexArray(0)
+            GL20C.glUseProgram(0)
+        }
         swapBuffers()
     }
 
@@ -163,7 +193,8 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
 
     private fun rebuildScene() {
         val triangles = ArrayList<Float>()
-        visit(solid, "root", emptyList(), true, triangles)
+        val linesByWidth = LinkedHashMap<Float, MutableList<Float>>()
+        visit(solid, "root", emptyList(), true, triangles, linesByWidth)
         vertexCount = triangles.size / 6
         if (vertexCount == 0) {
             if (vertexBuffer[0] != 0) {
@@ -172,22 +203,54 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                 GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, 0L, GL15C.GL_STATIC_DRAW)
                 GL30C.glBindVertexArray(0)
             }
+        } else {
+            val buffer: FloatBuffer = BufferUtils.createFloatBuffer(triangles.size)
+            triangles.forEach(buffer::put)
+            buffer.flip()
+
+            if (vertexArray[0] == 0) vertexArray[0] = GL30C.glGenVertexArrays()
+            if (vertexBuffer[0] == 0) vertexBuffer[0] = GL15C.glGenBuffers()
+            GL30C.glBindVertexArray(vertexArray[0])
+            GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer[0])
+            GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, buffer, GL15C.GL_STATIC_DRAW)
+            val stride = 6 * Float.SIZE_BYTES
+            GL20C.glVertexAttribPointer(0, 3, GL11C.GL_FLOAT, false, stride, 0L)
+            GL20C.glEnableVertexAttribArray(0)
+            GL20C.glVertexAttribPointer(1, 3, GL11C.GL_FLOAT, false, stride, (3 * Float.SIZE_BYTES).toLong())
+            GL20C.glEnableVertexAttribArray(1)
+            GL30C.glBindVertexArray(0)
+        }
+
+        val lineVertices = ArrayList<Float>()
+        lineBatches = linesByWidth.mapNotNull { (width, vertices) ->
+            if (vertices.isEmpty()) return@mapNotNull null
+            val first = lineVertices.size / 6
+            lineVertices.addAll(vertices)
+            LineDrawBatch(width, first, vertices.size / 6)
+        }
+        lineVertexCount = lineVertices.size / 6
+        if (lineVertexCount == 0) {
+            if (lineVertexBuffer[0] != 0) {
+                GL30C.glBindVertexArray(lineVertexArray[0])
+                GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, lineVertexBuffer[0])
+                GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, 0L, GL15C.GL_STATIC_DRAW)
+                GL30C.glBindVertexArray(0)
+            }
             return
         }
 
-        val buffer: FloatBuffer = BufferUtils.createFloatBuffer(triangles.size)
-        triangles.forEach(buffer::put)
-        buffer.flip()
-
-        if (vertexArray[0] == 0) vertexArray[0] = GL30C.glGenVertexArrays()
-        if (vertexBuffer[0] == 0) vertexBuffer[0] = GL15C.glGenBuffers()
-        GL30C.glBindVertexArray(vertexArray[0])
-        GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer[0])
-        GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, buffer, GL15C.GL_STATIC_DRAW)
-        val stride = 6 * Float.SIZE_BYTES
-        GL20C.glVertexAttribPointer(0, 3, GL11C.GL_FLOAT, false, stride, 0L)
+        val lineBuffer = BufferUtils.createFloatBuffer(lineVertices.size)
+        lineVertices.forEach(lineBuffer::put)
+        lineBuffer.flip()
+        if (lineVertexArray[0] == 0) lineVertexArray[0] = GL30C.glGenVertexArrays()
+        if (lineVertexBuffer[0] == 0) lineVertexBuffer[0] = GL15C.glGenBuffers()
+        GL30C.glBindVertexArray(lineVertexArray[0])
+        GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, lineVertexBuffer[0])
+        GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, lineBuffer, GL15C.GL_STATIC_DRAW)
+        val lineStride = 6 * Float.SIZE_BYTES
+        GL20C.glVertexAttribPointer(0, 3, GL11C.GL_FLOAT, false, lineStride, 0L)
         GL20C.glEnableVertexAttribArray(0)
-        GL20C.glVertexAttribPointer(1, 3, GL11C.GL_FLOAT, false, stride, (3 * Float.SIZE_BYTES).toLong())
+        GL20C.glVertexAttribPointer(1, 3, GL11C.GL_FLOAT, false, lineStride, (3 * Float.SIZE_BYTES).toLong())
         GL20C.glEnableVertexAttribArray(1)
         GL30C.glBindVertexArray(0)
     }
@@ -198,6 +261,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         parentTransforms: List<Transform>,
         parentVisible: Boolean,
         output: MutableList<Float>,
+        lineOutput: MutableMap<Float, MutableList<Float>>,
     ) {
         if (node.ignore == true) return
         val visible = parentVisible && node.readProperty(Vision.VISIBLE_KEY, inherited = true).boolean != false
@@ -210,7 +274,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         val color = colorResolution.color
         when (node) {
             is SolidGroup -> node.visions.forEach { (name, child) ->
-                visit(child, "$path/$name", transforms, visible, output)
+                visit(child, "$path/$name", transforms, visible, output, lineOutput)
             }
             is GeometrySolid -> try {
                 val mesh = node.toTriangleMesh()
@@ -228,8 +292,66 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
             } catch (exception: Exception) {
                 logger.warning("Could not build ${node::class.simpleName} at $path: ${exception.message}")
             }
+            is PolyLine -> {
+                val mesh = node.toLineMesh()
+                val minWidth = lineWidthRange.get(0)
+                val maxWidth = lineWidthRange.get(1)
+                val requestedWidth = node.thickness.toFloat().takeIf(Float::isFinite) ?: 1f
+                val width = requestedWidth.coerceIn(minWidth, maxWidth)
+                val lineVertices = lineOutput.getOrPut(width) { ArrayList() }
+                for (index in mesh.vertices.indices step 3) {
+                    val point = transforms.asReversed().fold(
+                        Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
+                    ) { current, transform -> transform.apply(current) }
+                    lineVertices.add(point.x)
+                    lineVertices.add(point.y)
+                    lineVertices.add(point.z)
+                    lineVertices.add(color.red)
+                    lineVertices.add(color.green)
+                    lineVertices.add(color.blue)
+                }
+            }
             else -> logger.warning("Unsupported solid ${node::class.simpleName} at $path")
         }
+    }
+
+    private fun createLineProgram() {
+        val vertexShader = compileShader(
+            GL20C.GL_VERTEX_SHADER,
+            """
+                #version 150
+                in vec3 position;
+                in vec3 vertexColor;
+                uniform mat4 viewProjection;
+                out vec3 materialColor;
+                void main() {
+                    materialColor = vertexColor;
+                    gl_Position = viewProjection * vec4(position, 1.0);
+                }
+            """.trimIndent(),
+        )
+        val fragmentShader = compileShader(
+            GL20C.GL_FRAGMENT_SHADER,
+            """
+                #version 150
+                in vec3 materialColor;
+                out vec4 color;
+                void main() {
+                    color = vec4(materialColor, 1.0);
+                }
+            """.trimIndent(),
+        )
+        lineShaderProgram[0] = GL20C.glCreateProgram()
+        GL20C.glAttachShader(lineShaderProgram[0], vertexShader)
+        GL20C.glAttachShader(lineShaderProgram[0], fragmentShader)
+        GL20C.glBindAttribLocation(lineShaderProgram[0], 0, "position")
+        GL20C.glBindAttribLocation(lineShaderProgram[0], 1, "vertexColor")
+        GL20C.glLinkProgram(lineShaderProgram[0])
+        check(GL20C.glGetProgrami(lineShaderProgram[0], GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE) {
+            GL20C.glGetProgramInfoLog(lineShaderProgram[0])
+        }
+        GL20C.glDeleteShader(vertexShader)
+        GL20C.glDeleteShader(fragmentShader)
     }
 
     private fun createProgram() {
@@ -286,8 +408,11 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     }
 
     private companion object {
+        const val ALIASED_LINE_WIDTH_RANGE: Int = 0x846E
         val logger: Logger = Logger.getLogger(LwjglSolidCanvas::class.java.name)
     }
+
+    private data class LineDrawBatch(val width: Float, val first: Int, val count: Int)
 
     private data class Transform(
         val position: Float32Vector3D,
