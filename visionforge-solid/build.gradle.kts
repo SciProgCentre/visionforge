@@ -1,8 +1,7 @@
 plugins {
     id("space.kscience.gradle.mpp")
+    `maven-publish`
 }
-
-val kmathVersion = "0.4.2"
 
 kscience {
     jvm()

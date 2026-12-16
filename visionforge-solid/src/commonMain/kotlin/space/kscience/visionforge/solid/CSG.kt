@@ -259,8 +259,11 @@ private data class BSPNode(
     /**
      * Returns all polygons in this tree.
      */
-    fun allPolygons(): List<CSGPolygon> =
-        polygons + (front?.allPolygons() ?: emptyList()) + (back?.allPolygons() ?: emptyList())
+    fun allPolygons(): List<CSGPolygon> = buildList {
+        addAll(polygons)
+        addAll(front?.allPolygons() ?: emptyList())
+        addAll(back?.allPolygons() ?: emptyList())
+    }
 }
 
 /**

@@ -1,8 +1,7 @@
 plugins {
     id("space.kscience.gradle.mpp")
+    `maven-publish`
 }
-
-val tablesVersion = "0.4.1"
 
 kscience {
     jvm()

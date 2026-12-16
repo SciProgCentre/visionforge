@@ -1,6 +1,7 @@
 
 plugins {
     id("space.kscience.gradle.mpp")
+    `maven-publish`
 //    alias(spclibs.plugins.compose.compiler)
 //    alias(spclibs.plugins.compose.jb)
 }
