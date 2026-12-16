@@ -29,6 +29,7 @@ public fun main(): Unit = application {
             val scene = remember { LwjglDemoScene() }
             var position by remember { mutableStateOf(1.15f) }
             var colorIndex by remember { mutableStateOf(0) }
+            var translucent by remember { mutableStateOf(false) }
             Column(Modifier.fillMaxSize()) {
                 OutlinedButton(
                     onClick = { showSolid = !showSolid },
@@ -58,6 +59,12 @@ public fun main(): Unit = application {
                             scene.setBoxColor(demoColors[colorIndex])
                         }) {
                             Text("Change box color: ${demoColors[colorIndex]}")
+                        }
+                        OutlinedButton(onClick = {
+                            translucent = !translucent
+                            scene.setSphereOpacity(if (translucent) 0.35f else 1f)
+                        }) {
+                            Text(if (translucent) "Make sphere opaque" else "Make sphere translucent")
                         }
                     }
                     LwjglSolidView(
@@ -112,5 +119,9 @@ internal class LwjglDemoScene {
 
     fun setBoxColor(color: String) {
         box.color(color)
+    }
+
+    fun setSphereOpacity(opacity: Float) {
+        sphere.opacity = opacity
     }
 }

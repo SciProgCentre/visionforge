@@ -52,6 +52,14 @@ internal class OrbitCamera(
         distance = (distance * exp(wheelRotation * ZOOM_SENSITIVITY)).coerceIn(minDistance, maxDistance)
     }
 
+    fun depth(x: Float, y: Float, z: Float): Float {
+        val basis = basis()
+        val eyeX = targetX + basis.offsetX
+        val eyeY = targetY + basis.offsetY
+        val eyeZ = targetZ + basis.offsetZ
+        return (x - eyeX) * basis.forwardX + (y - eyeY) * basis.forwardY + (z - eyeZ) * basis.forwardZ
+    }
+
     fun viewProjectionMatrix(viewportWidth: Int, viewportHeight: Int): FloatArray {
         val aspect = if (viewportWidth > 0 && viewportHeight > 0) {
             viewportWidth.toFloat() / viewportHeight
