@@ -4,9 +4,7 @@ import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.*
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.lwjgl.opengl.awt.GLData
-import space.kscience.dataforge.meta.boolean
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
-import space.kscience.visionforge.Vision
 import space.kscience.visionforge.solid.*
 import java.awt.EventQueue
 import java.awt.event.*
@@ -36,6 +34,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     private val camera = OrbitCamera(cameraOptions)
     private val defaultColor = RgbColor.BLUE
     private var ambientLighting = RgbColor(0f, 0f, 0f)
+    private var pointLights: List<PointLightContribution> = emptyList()
     private var vertexCount = 0
     private var transparentDrawItems: List<TransparentDrawItem> = emptyList()
     private var lineBatches: List<LineDrawBatch> = emptyList()
@@ -215,6 +214,28 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         if (ambientLocation >= 0) {
             GL20C.glUniform3f(ambientLocation, ambientLighting.red, ambientLighting.green, ambientLighting.blue)
         }
+        if (program == shaderProgram[0]) {
+            val countLocation = GL20C.glGetUniformLocation(program, "pointLightCount")
+            GL20C.glUniform1i(countLocation, pointLights.size)
+            pointLights.forEachIndexed { index, light ->
+                GL20C.glUniform3f(
+                    GL20C.glGetUniformLocation(program, "pointLightPositions[$index]"),
+                    light.position.x,
+                    light.position.y,
+                    light.position.z,
+                )
+                GL20C.glUniform3f(
+                    GL20C.glGetUniformLocation(program, "pointLightColors[$index]"),
+                    light.color.red,
+                    light.color.green,
+                    light.color.blue,
+                )
+                GL20C.glUniform1f(
+                    GL20C.glGetUniformLocation(program, "pointLightIntensities[$index]"),
+                    light.intensity,
+                )
+            }
+        }
     }
 
     private fun unbindProgram() {
@@ -228,6 +249,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
 
     private fun rebuildScene() {
         ambientLighting = resolveAmbientLighting(solid.collectAmbientLights())
+        pointLights = solid.collectPointLights().take(MAX_POINT_LIGHTS)
         val opaqueTriangles = ArrayList<Float>()
         val transparentTriangles = ArrayList<Float>()
         val opaqueLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
@@ -321,7 +343,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
     private fun visit(
         node: Solid,
         path: String,
-        parentTransforms: List<Transform>,
+        parentTransforms: List<SolidTransform>,
         parentVisible: Boolean,
         opaqueTriangles: MutableList<Float>,
         transparentTriangles: MutableList<Float>,
@@ -329,10 +351,9 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         transparentLines: MutableMap<Float, MutableList<Float>>,
         transparentItems: MutableList<TransparentDrawItem>,
     ) {
-        if (node.ignore == true) return
-        val visible = parentVisible && node.readProperty(Vision.VISIBLE_KEY, inherited = true).boolean != false
+        val visible = node.isEffectivelyVisible(parentVisible)
         if (!visible) return
-        val transforms = parentTransforms + Transform.from(node)
+        val transforms = parentTransforms + SolidTransform.from(node)
         (val color, val usedFallback) = node.resolveMaterialColor(defaultColor)
         if (usedFallback) {
             logger.warning("Invalid material color at $path; using the default blue")
@@ -480,12 +501,25 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
                 in vec3 worldPosition;
                 in vec4 materialColor;
                 uniform vec3 ambientLighting;
+                uniform int pointLightCount;
+                uniform vec3 pointLightPositions[8];
+                uniform vec3 pointLightColors[8];
+                uniform float pointLightIntensities[8];
                 out vec4 color;
                 void main() {
                     vec3 normal = normalize(cross(dFdx(worldPosition), dFdy(worldPosition)));
                     vec3 lightDirection = normalize(vec3(-0.4, 0.7, 0.6));
                     vec3 diffuse = vec3(0.25 + 0.75 * abs(dot(normal, lightDirection)));
-                    color = vec4(materialColor.rgb * clamp(diffuse + ambientLighting, 0.0, 1.0), materialColor.a);
+                    vec3 pointLighting = vec3(0.0);
+                    for (int i = 0; i < 8; i++) {
+                        if (i < pointLightCount) {
+                            vec3 toLight = pointLightPositions[i] - worldPosition;
+                            float distanceSquared = max(dot(toLight, toLight), 0.01);
+                            float lambert = max(dot(normal, normalize(toLight)), 0.0);
+                            pointLighting += pointLightColors[i] * pointLightIntensities[i] * lambert / (1.0 + distanceSquared);
+                        }
+                    }
+                    color = vec4(materialColor.rgb * clamp(diffuse + ambientLighting + pointLighting, 0.0, 1.0), materialColor.a);
                 }
             """.trimIndent(),
         )
@@ -517,53 +551,4 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
 
     private data class LineDrawBatch(val width: Float, val first: Int, val count: Int)
 
-    private data class Transform(
-        val position: Float32Vector3D,
-        val rotation: Float32Vector3D,
-        val scale: Float32Vector3D,
-    ) {
-        fun apply(point: Float32Vector3D): Float32Vector3D {
-            var scaledX = point.x * scale.x
-            var scaledY = point.y * scale.y
-            var scaledZ = point.z * scale.z
-            val cosX = kotlin.math.cos(rotation.x)
-            val sinX = kotlin.math.sin(rotation.x)
-            val cosY = kotlin.math.cos(rotation.y)
-            val sinY = kotlin.math.sin(rotation.y)
-            val cosZ = kotlin.math.cos(rotation.z)
-            val sinZ = kotlin.math.sin(rotation.z)
-            val rotatedY = scaledY * cosX - scaledZ * sinX
-            val rotatedZ = scaledY * sinX + scaledZ * cosX
-            scaledY = rotatedY
-            scaledZ = rotatedZ
-            val rotatedX = scaledX * cosY + scaledZ * sinY
-            val rotatedY2 = -scaledX * sinY + scaledZ * cosY
-            scaledX = rotatedX
-            scaledZ = rotatedY2
-            val rotatedX2 = scaledX * cosZ - scaledY * sinZ
-            val rotatedY3 = scaledX * sinZ + scaledY * cosZ
-            return Float32Vector3D(
-                rotatedX2 + position.x,
-                rotatedY3 + position.y,
-                scaledZ + position.z,
-            )
-        }
-
-        companion object {
-            fun from(solid: Solid): Transform {
-                val position = solid.position ?: Float32Vector3D(solid.x.toFloat(), solid.y.toFloat(), solid.z.toFloat())
-                val rotation = solid.rotation ?: Float32Vector3D(
-                    solid.rotationX.toFloat(),
-                    solid.rotationY.toFloat(),
-                    solid.rotationZ.toFloat(),
-                )
-                val scale = solid.scale ?: Float32Vector3D(
-                    solid.scaleX.toFloat(),
-                    solid.scaleY.toFloat(),
-                    solid.scaleZ.toFloat(),
-                )
-                return Transform(position, rotation, scale)
-            }
-        }
-    }
 }

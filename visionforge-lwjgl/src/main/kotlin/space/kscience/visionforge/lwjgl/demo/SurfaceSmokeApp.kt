@@ -31,6 +31,7 @@ public fun main(): Unit = application {
             var colorIndex by remember { mutableStateOf(0) }
             var translucent by remember { mutableStateOf(false) }
             var ambientColorIndex by remember { mutableStateOf(0) }
+            var pointLightEnabled by remember { mutableStateOf(true) }
             Column(Modifier.fillMaxSize()) {
                 OutlinedButton(
                     onClick = { showSolid = !showSolid },
@@ -73,6 +74,12 @@ public fun main(): Unit = application {
                         }) {
                             Text("Change ambient light: ${ambientColors[ambientColorIndex]}")
                         }
+                        OutlinedButton(onClick = {
+                            pointLightEnabled = !pointLightEnabled
+                            scene.setPointLightEnabled(pointLightEnabled)
+                        }) {
+                            Text(if (pointLightEnabled) "Disable point light" else "Enable point light")
+                        }
                     }
                     LwjglSolidView(
                         scene.solid,
@@ -95,6 +102,11 @@ internal class LwjglDemoScene {
     private val box = Box(1f, 1f, 1f)
     private val sphere = Sphere(0.55f)
     private val ambient = AmbientLightSource()
+    private val point = PointLightSource().apply {
+        position = Float32Vector3D(-1.5f, 1.5f, 2f)
+        color("gold")
+        intensity = 5.0
+    }
 
     var hasSphere: Boolean = true
         private set
@@ -103,6 +115,7 @@ internal class LwjglDemoScene {
         solid["box"] = box
         solid["sphere"] = sphere
         solid["ambient"] = ambient
+        solid["point"] = point
         solid["line"] = PolyLine(
             listOf(
                 Float32Vector3D(-1.5f, -0.8f, 0.8f),
@@ -137,5 +150,13 @@ internal class LwjglDemoScene {
 
     fun setAmbientColor(color: String) {
         ambient.color(color)
+    }
+
+    fun setPointLightEnabled(enabled: Boolean) {
+        if (enabled) {
+            solid["point"] = point
+        } else {
+            solid["point"] = null
+        }
     }
 }

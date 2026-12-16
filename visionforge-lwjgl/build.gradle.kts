@@ -27,3 +27,7 @@ compose {
         }
     }
 }
+
+kscience{
+    maturity = space.kscience.gradle.Maturity.PROTOTYPE
+}
