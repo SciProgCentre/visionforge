@@ -1,9 +1,6 @@
 package space.kscience.visionforge.lwjgl
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 // LLM generated code: validate orbit-camera projection and bounded interactive controls.
 class OrbitCameraTest {
@@ -47,5 +44,32 @@ class OrbitCameraTest {
 
         camera.zoom(1000f)
         assertEquals(10f, camera.distance)
+    }
+
+    @Test
+    fun cameraOptionsInitializePoseAndProjection() {
+        val defaults = OrbitCamera()
+        assertEquals(0.65f, defaults.yaw)
+        assertEquals(0.45f, defaults.pitch)
+        assertEquals(5f, defaults.distance)
+
+        val options = LwjglCameraOptions(yawRadians = 1f, pitchRadians = 2f, distance = 8f, fieldOfViewDegrees = 60f)
+        val custom = OrbitCamera(options)
+        assertEquals(1f, custom.yaw)
+        assertEquals((Math.PI / 2.0 - 0.01).toFloat(), custom.pitch, 0.000001f)
+        assertEquals(8f, custom.distance)
+        assertNotEquals(defaults.viewProjectionMatrix(800, 600).toList(), custom.viewProjectionMatrix(800, 600).toList())
+
+        val widerFieldOfView = OrbitCamera(LwjglCameraOptions(fieldOfViewDegrees = 60f))
+        assertNotEquals(defaults.viewProjectionMatrix(800, 600).toList(), widerFieldOfView.viewProjectionMatrix(800, 600).toList())
+    }
+
+    @Test
+    fun cameraOptionsRejectInvalidAndUnsupportedValues() {
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(yawRadians = Float.NaN) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(pitchRadians = Float.POSITIVE_INFINITY) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(distance = 0.1f) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(fieldOfViewDegrees = 0.5f) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(fieldOfViewDegrees = 180f) }
     }
 }

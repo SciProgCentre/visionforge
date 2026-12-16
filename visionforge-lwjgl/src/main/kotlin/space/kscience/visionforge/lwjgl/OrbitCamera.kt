@@ -4,9 +4,10 @@ import kotlin.math.*
 
 // LLM generated code: reusable perspective orbit-camera math for the LWJGL solid preview.
 internal class OrbitCamera(
-    private val minDistance: Float = 0.25f,
-    private val maxDistance: Float = 250f,
-    private val fieldOfView: Float = (PI / 4.0).toFloat(),
+    options: LwjglCameraOptions = LwjglCameraOptions(),
+    private val minDistance: Float = LwjglCameraOptions.MIN_DISTANCE,
+    private val maxDistance: Float = LwjglCameraOptions.MAX_DISTANCE,
+    private val fieldOfView: Float = Math.toRadians(options.fieldOfViewDegrees.toDouble()).toFloat(),
 ) {
     var targetX: Float = 0f
         private set
@@ -15,16 +16,17 @@ internal class OrbitCamera(
     var targetZ: Float = 0f
         private set
 
-    var yaw: Float = 0.65f
+    var yaw: Float = options.yawRadians
         private set
-    var pitch: Float = 0.45f
+    var pitch: Float = options.pitchRadians.coerceIn(-MAX_PITCH, MAX_PITCH)
         private set
-    var distance: Float = 5f.coerceIn(minDistance, maxDistance)
+    var distance: Float = options.distance
         private set
 
     init {
         require(minDistance.isFinite() && minDistance > 0f)
         require(maxDistance.isFinite() && maxDistance >= minDistance)
+        require(distance in minDistance..maxDistance)
         require(fieldOfView.isFinite() && fieldOfView > 0f && fieldOfView < PI.toFloat())
     }
 

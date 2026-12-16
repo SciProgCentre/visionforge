@@ -1,0 +1,40 @@
+package space.kscience.visionforge.lwjgl
+
+import space.kscience.visionforge.solid.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// LLM generated code: verify supported solid material color parsing and inheritance.
+class MaterialColorTest {
+    @Test
+    fun inheritedAndOverriddenNamedAndHexColorsResolve() {
+        var inherited: Box? = null
+        var overridden: Box? = null
+        SolidGroup().apply {
+            color("red")
+            inherited = box(1f, 1f, 1f)
+            overridden = box(1f, 1f, 1f) { color("#0f8") }
+        }
+
+        assertEquals(RgbColor(1f, 0f, 0f), inherited!!.resolveMaterialColor().color)
+        assertEquals(RgbColor(0f, 1f, 136f / 255f), overridden!!.resolveMaterialColor().color)
+    }
+
+    @Test
+    fun numericColorAndFallbackAreDeterministic() {
+        val box = Box(1f, 1f, 1f)
+        box.color(0x123456)
+        assertEquals(RgbColor(0x12 / 255f, 0x34 / 255f, 0x56 / 255f), box.resolveMaterialColor().color)
+
+        box.color("not-a-color")
+        val invalid = box.resolveMaterialColor()
+        assertTrue(invalid.usedFallback)
+        assertEquals(RgbColor.BLUE, invalid.color)
+
+        val missing = Box(1f, 1f, 1f).resolveMaterialColor()
+        assertFalse(missing.usedFallback)
+        assertEquals(RgbColor.BLUE, missing.color)
+    }
+}

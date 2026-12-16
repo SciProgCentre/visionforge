@@ -14,10 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import space.kscience.visionforge.solid.SolidGroup
-import space.kscience.visionforge.solid.box
-import space.kscience.visionforge.solid.sphere
-import space.kscience.visionforge.solid.x
+import space.kscience.visionforge.solid.*
 
 /** Standalone window for manually exercising embedded OpenGL surface creation and disposal. */
 public fun main(): Unit = application {
@@ -37,8 +34,12 @@ public fun main(): Unit = application {
                 if (showSolid) {
                     LwjglSolidView(
                         SolidGroup {
+                            material = SolidMaterial { color("slateblue") }
                             box(1f, 1f, 1f)
-                            sphere(0.55f) { x = 1.15f }
+                            sphere(0.55f) {
+                                x = 1.15f
+                                material = SolidMaterial { color("orange") }
+                            }
                         },
                         Modifier.weight(1f).fillMaxSize(),
                     )

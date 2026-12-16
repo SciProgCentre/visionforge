@@ -13,7 +13,7 @@ import java.nio.FloatBuffer
 import java.util.logging.Logger
 
 // LLM generated code: experimental OpenGL preview with perspective orbit-camera controls for GeometrySolid meshes.
-internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
+internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCameraOptions) : AWTGLCanvas(
     GLData().apply {
         depthSize = 24
         majorVersion = 3
@@ -26,7 +26,8 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
     private val vertexArray = intArrayOf(0)
     private val vertexBuffer = intArrayOf(0)
     private val shaderProgram = intArrayOf(0)
-    private val camera = OrbitCamera()
+    private val camera = OrbitCamera(cameraOptions)
+    private val defaultColor = RgbColor.BLUE
     private var vertexCount = 0
     private var previousMouseX = 0
     private var previousMouseY = 0
@@ -90,13 +91,24 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
     }
 
     override fun disposeGL() {
-        if (shaderProgram[0] != 0) GL20C.glDeleteProgram(shaderProgram[0])
-        if (vertexBuffer[0] != 0) GL15C.glDeleteBuffers(vertexBuffer[0])
-        if (vertexArray[0] != 0) GL30C.glDeleteVertexArrays(vertexArray[0])
-        shaderProgram[0] = 0
-        vertexBuffer[0] = 0
-        vertexArray[0] = 0
-        capabilities = null
+        val canvasCapabilities = capabilities ?: return
+        val previous = try {
+            GL.getCapabilities()
+        } catch (_: IllegalStateException) {
+            null
+        }
+        try {
+            GL.setCapabilities(canvasCapabilities)
+            if (shaderProgram[0] != 0) GL20C.glDeleteProgram(shaderProgram[0])
+            if (vertexBuffer[0] != 0) GL15C.glDeleteBuffers(vertexBuffer[0])
+            if (vertexArray[0] != 0) GL30C.glDeleteVertexArrays(vertexArray[0])
+        } finally {
+            shaderProgram[0] = 0
+            vertexBuffer[0] = 0
+            vertexArray[0] = 0
+            capabilities = null
+            GL.setCapabilities(previous)
+        }
     }
 
     override fun paintGL() {
@@ -128,7 +140,7 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
     private fun uploadScene() {
         val triangles = ArrayList<Float>()
         visit(solid, "root", emptyList(), true, triangles)
-        vertexCount = triangles.size / 3
+        vertexCount = triangles.size / 6
         if (vertexCount == 0) return
 
         val buffer: FloatBuffer = BufferUtils.createFloatBuffer(triangles.size)
@@ -140,8 +152,11 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
         GL30C.glBindVertexArray(vertexArray[0])
         GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer[0])
         GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, buffer, GL15C.GL_STATIC_DRAW)
-        GL20C.glVertexAttribPointer(0, 3, GL11C.GL_FLOAT, false, 0, 0L)
+        val stride = 6 * Float.SIZE_BYTES
+        GL20C.glVertexAttribPointer(0, 3, GL11C.GL_FLOAT, false, stride, 0L)
         GL20C.glEnableVertexAttribArray(0)
+        GL20C.glVertexAttribPointer(1, 3, GL11C.GL_FLOAT, false, stride, (3 * Float.SIZE_BYTES).toLong())
+        GL20C.glEnableVertexAttribArray(1)
         GL30C.glBindVertexArray(0)
     }
 
@@ -156,6 +171,11 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
         val visible = parentVisible && node.readProperty(Vision.VISIBLE_KEY, inherited = true).boolean != false
         if (!visible) return
         val transforms = parentTransforms + Transform.from(node)
+        val colorResolution = node.resolveMaterialColor(defaultColor)
+        if (colorResolution.usedFallback) {
+            logger.warning("Invalid material color at $path; using the default blue")
+        }
+        val color = colorResolution.color
         when (node) {
             is SolidGroup -> node.visions.forEach { (name, child) ->
                 visit(child, "$path/$name", transforms, visible, output)
@@ -169,6 +189,9 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
                     output.add(point.x)
                     output.add(point.y)
                     output.add(point.z)
+                    output.add(color.red)
+                    output.add(color.green)
+                    output.add(color.blue)
                 }
             } catch (exception: Exception) {
                 logger.warning("Could not build ${node::class.simpleName} at $path: ${exception.message}")
@@ -183,10 +206,13 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
             """
                 #version 150
                 in vec3 position;
+                in vec3 vertexColor;
                 uniform mat4 viewProjection;
                 out vec3 worldPosition;
+                out vec3 materialColor;
                 void main() {
                     worldPosition = position;
+                    materialColor = vertexColor;
                     gl_Position = viewProjection * vec4(position, 1.0);
                 }
             """.trimIndent(),
@@ -196,12 +222,13 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
             """
                 #version 150
                 in vec3 worldPosition;
+                in vec3 materialColor;
                 out vec4 color;
                 void main() {
                     vec3 normal = normalize(cross(dFdx(worldPosition), dFdy(worldPosition)));
                     vec3 lightDirection = normalize(vec3(-0.4, 0.7, 0.6));
                     float diffuse = 0.25 + 0.75 * abs(dot(normal, lightDirection));
-                    color = vec4(vec3(0.35, 0.72, 0.96) * diffuse, 1.0);
+                    color = vec4(materialColor * diffuse, 1.0);
                 }
             """.trimIndent(),
         )
@@ -209,6 +236,7 @@ internal class LwjglSolidCanvas(private val solid: Solid) : AWTGLCanvas(
         GL20C.glAttachShader(shaderProgram[0], vertexShader)
         GL20C.glAttachShader(shaderProgram[0], fragmentShader)
         GL20C.glBindAttribLocation(shaderProgram[0], 0, "position")
+        GL20C.glBindAttribLocation(shaderProgram[0], 1, "vertexColor")
         GL20C.glLinkProgram(shaderProgram[0])
         check(GL20C.glGetProgrami(shaderProgram[0], GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE) {
             GL20C.glGetProgramInfoLog(shaderProgram[0])
