@@ -56,6 +56,7 @@ include(
     ":visionforge-tables",
     ":visionforge-markdown",
     ":demo:solid-showcase",
+    ":demo:lwjgl-demo",
     ":demo:gdml",
     ":demo:muon-monitor",
     ":demo:sat-demo",

@@ -1,9 +1,6 @@
 package space.kscience.visionforge.lwjgl
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import space.kscience.visionforge.solid.Solid
@@ -34,8 +31,10 @@ public fun LwjglSolidView(
         }
     }
 
-    SwingPanel(
-        factory = { canvas },
-        modifier = modifier,
-    )
+    key(canvas) {
+        SwingPanel(
+            factory = { canvas },
+            modifier = modifier,
+        )
+    }
 }

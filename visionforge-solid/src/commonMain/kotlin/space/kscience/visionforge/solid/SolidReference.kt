@@ -208,7 +208,6 @@ private class SolidReferenceChild(
         inherited: Boolean,
         useStyles: Boolean
     ): Meta? {
-        println("read reference property")
         val listOfMeta = buildList {
             //1. resolve own properties
             add(properties[name])
