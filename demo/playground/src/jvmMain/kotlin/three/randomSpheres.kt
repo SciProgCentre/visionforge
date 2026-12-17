@@ -1,8 +1,9 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
 import kotlinx.html.div
 import kotlinx.html.h1
 import space.kscience.visionforge.Colors
+import space.kscience.visionforge.examples.makeVisionFile
 import space.kscience.visionforge.html.ResourceLocation
 import space.kscience.visionforge.solid.*
 import java.nio.file.Paths

@@ -1,6 +1,7 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
 import space.kscience.visionforge.Colors
+import space.kscience.visionforge.examples.makeVisionFile
 import space.kscience.visionforge.solid.*
 import kotlin.math.PI
 
@@ -30,7 +31,7 @@ fun main() = makeVisionFile {
             }
 
 
-            cylinder(30,20, name = "cylinder"){
+            cylinder(30, 20, name = "cylinder") {
                 detail = 31
                 y = -220
                 z = 15

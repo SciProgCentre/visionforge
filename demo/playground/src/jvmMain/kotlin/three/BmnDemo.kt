@@ -1,4 +1,4 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -8,6 +8,7 @@ import space.kscience.dataforge.meta.*
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.Colors
 import space.kscience.visionforge.cernroot.rootGeo
+import space.kscience.visionforge.examples.makeVisionFile
 import space.kscience.visionforge.html.ResourceLocation
 import space.kscience.visionforge.html.meta
 import space.kscience.visionforge.solid.*

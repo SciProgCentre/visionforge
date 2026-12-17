@@ -22,7 +22,9 @@ internal fun Solid.isEffectivelyVisible(parentVisible: Boolean): Boolean =
 internal fun Solid.collectPointLights(
     parentTransforms: List<SolidTransform> = emptyList(),
     parentVisible: Boolean = true,
+    layerSelection: LwjglLayerSelection = LwjglLayerSelection.DEFAULT,
 ): List<PointLightContribution> {
+    if (!layerSelection.includesDefaultLayer()) return emptyList()
     val source = try {
         renderSource()
     } catch (_: Exception) {
@@ -37,7 +39,7 @@ internal fun Solid.collectPointLights(
     val transforms = parentTransforms + SolidTransform.from(this, source)
     return when (source) {
         is SolidContainer -> (this as? SolidContainer)?.visions?.values.orEmpty().flatMap { child ->
-            child.collectPointLights(transforms, visible)
+            child.collectPointLights(transforms, visible, layerSelection)
         }
 
         is LightSource if source !== this -> emptyList()

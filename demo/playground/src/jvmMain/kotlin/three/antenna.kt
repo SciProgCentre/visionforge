@@ -1,4 +1,4 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -15,6 +15,7 @@ import space.kscience.kmath.geometry.euclidean3d.RotationOrder
 import space.kscience.kmath.geometry.euclidean3d.fromEuler
 import space.kscience.kmath.geometry.euclidean3d.fromRotation
 import space.kscience.visionforge.Colors
+import space.kscience.visionforge.examples.serve
 import space.kscience.visionforge.solid.*
 import kotlin.math.PI
 import kotlin.math.cos

@@ -17,6 +17,7 @@ internal class LwjglSolidCanvas(
     private val solid: Solid,
     cameraOptions: LwjglCameraOptions,
     private val backgroundColor: RgbColor,
+    initialLayerSelection: LwjglLayerSelection,
 ) : AWTGLCanvas(
     GLData().apply {
         depthSize = 24
@@ -38,6 +39,8 @@ internal class LwjglSolidCanvas(
     private val transparentLineVertexArray = intArrayOf(0)
     private val transparentLineVertexBuffer = intArrayOf(0)
     private val camera = OrbitCamera(cameraOptions)
+    @Volatile
+    private var layerSelection = initialLayerSelection
     private val defaultColor = RgbColor.BLUE
     private var ambientLighting = RgbColor(0f, 0f, 0f)
     private var pointLights: List<PointLightContribution> = emptyList()
@@ -159,6 +162,12 @@ internal class LwjglSolidCanvas(
         }
     }
 
+    internal fun updateLayerSelection(selection: LwjglLayerSelection) {
+        if (disposed || layerSelection == selection) return
+        layerSelection = selection
+        refreshScene()
+    }
+
     internal fun disposeFromCompose() {
         disposed = true
         disposeCanvas()
@@ -256,8 +265,9 @@ internal class LwjglSolidCanvas(
 
     private fun rebuildScene() {
         meshCache.clear()
-        ambientLighting = resolveAmbientLighting(solid.collectAmbientLights())
-        pointLights = solid.collectPointLights().take(MAX_POINT_LIGHTS)
+        val selectedLayers = layerSelection
+        ambientLighting = resolveAmbientLighting(solid.collectAmbientLights(layerSelection = selectedLayers))
+        pointLights = solid.collectPointLights(layerSelection = selectedLayers).take(MAX_POINT_LIGHTS)
         val opaqueTriangles = ArrayList<Float>()
         val transparentTriangles = ArrayList<Float>()
         val opaqueLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
@@ -273,6 +283,7 @@ internal class LwjglSolidCanvas(
             opaqueLinesByWidth,
             transparentLinesByWidth,
             transparentItems,
+            selectedLayers,
         )
         vertexCount = uploadMesh(opaqueTriangles, vertexArray, vertexBuffer)
         uploadMesh(transparentTriangles, transparentVertexArray, transparentVertexBuffer)
@@ -410,6 +421,7 @@ internal class LwjglSolidCanvas(
         opaqueLines: MutableMap<Float, MutableList<Float>>,
         transparentLines: MutableMap<Float, MutableList<Float>>,
         transparentItems: MutableList<TransparentDrawItem>,
+        selectedLayers: LwjglLayerSelection,
     ) {
         val source = try {
             node.renderSource()
@@ -443,30 +455,35 @@ internal class LwjglSolidCanvas(
                     opaqueLines = opaqueLines,
                     transparentLines = transparentLines,
                     transparentItems = transparentItems,
+                    selectedLayers = selectedLayers,
                 )
             }
             source is LightSource -> if (source !== node) {
                 logger.warning("Referenced light ${source::class.simpleName} at $path is not rendered as a light")
             }
-            source is Composite || source is GeometrySolid -> try {
-                if (source !== node && node.properties[Solid.GEOMETRY_KEY] != null) {
-                    logger.warning("Geometry overrides on ${node::class.simpleName} at $path are ignored")
+            source is Composite || source is GeometrySolid -> {
+                if (selectedLayers.includesRenderable(node, source)) {
+                    try {
+                        if (source !== node && node.properties[Solid.GEOMETRY_KEY] != null) {
+                            logger.warning("Geometry overrides on ${node::class.simpleName} at $path are ignored")
+                        }
+                        appendTriangleMesh(
+                            mesh = meshCache.getOrBuild(source) { it.toRenderableTriangleMesh() },
+                            transforms = transforms,
+                            red = red,
+                            green = green,
+                            blue = blue,
+                            opacity = opacity,
+                            opaqueTriangles = opaqueTriangles,
+                            transparentTriangles = transparentTriangles,
+                            transparentItems = transparentItems,
+                        )
+                    } catch (exception: Exception) {
+                        logger.warning("Could not build ${source::class.simpleName} at $path: ${exception.message}")
+                    }
                 }
-                appendTriangleMesh(
-                    mesh = meshCache.getOrBuild(source) { it.toRenderableTriangleMesh() },
-                    transforms = transforms,
-                    red = red,
-                    green = green,
-                    blue = blue,
-                    opacity = opacity,
-                    opaqueTriangles = opaqueTriangles,
-                    transparentTriangles = transparentTriangles,
-                    transparentItems = transparentItems,
-                )
-            } catch (exception: Exception) {
-                logger.warning("Could not build ${source::class.simpleName} at $path: ${exception.message}")
             }
-            source is PolyLine -> {
+            source is PolyLine && selectedLayers.includesRenderable(node, source) -> {
                 val mesh = source.toLineMesh()
                 val minWidth = lineWidthRange.get(0)
                 val maxWidth = lineWidthRange.get(1)

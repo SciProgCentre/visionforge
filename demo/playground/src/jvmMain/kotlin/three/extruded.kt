@@ -1,5 +1,6 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
+import space.kscience.visionforge.examples.makeVisionFile
 import space.kscience.visionforge.solid.ambientLight
 import space.kscience.visionforge.solid.extruded
 import space.kscience.visionforge.solid.polygon
@@ -10,7 +11,7 @@ fun main() = makeVisionFile {
         solid {
             ambientLight()
             extruded("extruded") {
-                shape{
+                shape {
                     polygon(8, 100)
                 }
                 layer(-30)

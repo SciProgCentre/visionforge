@@ -22,13 +22,16 @@ public fun LwjglSolidView(
     val cameraOptions = LwjglCameraOptions.from(options)
     val backgroundColor = RgbColor.fromRgb(options.backgroundColor)
     val canvas = remember(solid, cameraOptions, backgroundColor, sceneRevision) {
-        LwjglSolidCanvas(solid, cameraOptions, backgroundColor)
+        LwjglSolidCanvas(solid, cameraOptions, backgroundColor, LwjglLayerSelection.from(options.layers))
     }
     val scope = rememberCoroutineScope()
 
     DisposableEffect(canvas, solid) {
         val observer = VisionSceneObserver(solid, scope) {
             EventQueue.invokeLater { canvas.refreshScene() }
+        }
+        options.observeLayers(canvas) { selection ->
+            EventQueue.invokeLater { canvas.updateLayerSelection(selection) }
         }
         onDispose {
             observer.close()

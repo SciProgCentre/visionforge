@@ -15,7 +15,11 @@ internal data class AmbientLightContribution(
     val visible: Boolean = true,
 )
 
-internal fun Solid.collectAmbientLights(parentVisible: Boolean = true): List<AmbientLightContribution> {
+internal fun Solid.collectAmbientLights(
+    parentVisible: Boolean = true,
+    layerSelection: LwjglLayerSelection = LwjglLayerSelection.DEFAULT,
+): List<AmbientLightContribution> {
+    if (!layerSelection.includesDefaultLayer()) return emptyList()
     if (ignore == true) return emptyList()
     val visible = parentVisible && readProperty(Vision.VISIBLE_KEY, inherited = true).boolean != false
     if (!visible) return emptyList()

@@ -1,7 +1,8 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
 import space.kscience.kmath.geometry.euclidean3d.Float64Space3D
 import space.kscience.kmath.geometry.radians
+import space.kscience.visionforge.examples.makeVisionFile
 import space.kscience.visionforge.html.ResourceLocation
 import space.kscience.visionforge.solid.*
 import kotlin.math.PI
