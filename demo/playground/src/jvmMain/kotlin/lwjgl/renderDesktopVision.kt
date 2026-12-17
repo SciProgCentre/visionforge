@@ -7,12 +7,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import space.kscience.dataforge.context.Context
+import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.Vision
 import space.kscience.visionforge.compose.Vision
 import space.kscience.visionforge.lwjgl.LwjglRendererPlugin
 import space.kscience.visionforge.solid.SolidGroup
+import space.kscience.visionforge.solid.specifications.Canvas3DOptions
 
-fun renderDesktopVision(vision: Vision) =application {
+fun renderDesktopVision(vision: Vision, canvas3DOptions: Canvas3DOptions = Canvas3DOptions()) = application {
     val context = Context("demo") {
         plugin(LwjglRendererPlugin)
     }
@@ -23,12 +25,13 @@ fun renderDesktopVision(vision: Vision) =application {
     ) {
         MaterialTheme {
             Surface(Modifier.fillMaxSize()) {
-                Vision(context, vision)
+                Vision(context, vision, Name.of("root"), meta = canvas3DOptions.toMeta())
             }
         }
     }
 }
 
-fun renderDesktopSolid(builder : SolidGroup.()->Unit) = renderDesktopVision(
-    SolidGroup(builder)
+fun renderDesktopSolid(canvas3DOptions: Canvas3DOptions = Canvas3DOptions(), builder: SolidGroup.() -> Unit) = renderDesktopVision(
+    vision = SolidGroup(builder),
+    canvas3DOptions = canvas3DOptions
 )

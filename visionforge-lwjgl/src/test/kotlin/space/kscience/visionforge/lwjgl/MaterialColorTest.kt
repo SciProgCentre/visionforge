@@ -37,4 +37,9 @@ class MaterialColorTest {
         assertFalse(missing.usedFallback)
         assertEquals(RgbColor.BLUE, missing.color)
     }
+
+    @Test
+    fun packedRgbConvertsToNormalizedChannels() {
+        assertEquals(RgbColor(0x12 / 255f, 0x34 / 255f, 0x56 / 255f), RgbColor.fromRgb(0x123456))
+    }
 }

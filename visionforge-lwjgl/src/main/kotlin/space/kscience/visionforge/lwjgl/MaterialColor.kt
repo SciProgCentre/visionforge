@@ -12,6 +12,12 @@ internal data class RgbColor(val red: Float, val green: Float, val blue: Float) 
     companion object {
         val BLUE = RgbColor(0.35f, 0.72f, 0.96f)
         val WHITE = RgbColor(1f, 1f, 1f)
+
+        fun fromRgb(rgb: Int): RgbColor = RgbColor(
+            red = ((rgb shr 16) and 0xFF) / 255f,
+            green = ((rgb shr 8) and 0xFF) / 255f,
+            blue = (rgb and 0xFF) / 255f,
+        )
     }
 }
 

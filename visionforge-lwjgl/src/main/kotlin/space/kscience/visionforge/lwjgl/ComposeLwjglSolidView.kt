@@ -20,7 +20,10 @@ public fun LwjglSolidView(
     sceneRevision: Long = 0L,
 ) {
     val cameraOptions = LwjglCameraOptions.from(options)
-    val canvas = remember(solid, cameraOptions, sceneRevision) { LwjglSolidCanvas(solid, cameraOptions) }
+    val backgroundColor = RgbColor.fromRgb(options.backgroundColor)
+    val canvas = remember(solid, cameraOptions, backgroundColor, sceneRevision) {
+        LwjglSolidCanvas(solid, cameraOptions, backgroundColor)
+    }
     val scope = rememberCoroutineScope()
 
     DisposableEffect(canvas, solid) {

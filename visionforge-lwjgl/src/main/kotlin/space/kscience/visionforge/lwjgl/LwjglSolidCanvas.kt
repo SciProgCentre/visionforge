@@ -13,7 +13,11 @@ import java.awt.event.*
 import java.util.logging.Logger
 
 // LLM generated code: experimental OpenGL preview for opaque and transparent triangle/polyline solids with orbit controls.
-internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCameraOptions) : AWTGLCanvas(
+internal class LwjglSolidCanvas(
+    private val solid: Solid,
+    cameraOptions: LwjglCameraOptions,
+    private val backgroundColor: RgbColor,
+) : AWTGLCanvas(
     GLData().apply {
         depthSize = 24
         majorVersion = 3
@@ -168,7 +172,7 @@ internal class LwjglSolidCanvas(private val solid: Solid, cameraOptions: LwjglCa
         val width = framebufferWidth.coerceAtLeast(1)
         val height = framebufferHeight.coerceAtLeast(1)
         GL11C.glViewport(0, 0, width, height)
-        GL11C.glClearColor(0.08f, 0.09f, 0.12f, 1f)
+        GL11C.glClearColor(backgroundColor.red, backgroundColor.green, backgroundColor.blue, 1f)
         GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT or GL11C.GL_DEPTH_BUFFER_BIT)
         GL11C.glDisable(GL11C.GL_BLEND)
         GL11C.glDepthMask(true)
