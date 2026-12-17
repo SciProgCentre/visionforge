@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import space.kscience.visionforge.solid.Solid
+import space.kscience.visionforge.solid.specifications.Canvas3DOptions
 import java.awt.EventQueue
 
 /**
@@ -15,9 +16,10 @@ import java.awt.EventQueue
 public fun LwjglSolidView(
     solid: Solid,
     modifier: Modifier = Modifier,
-    cameraOptions: LwjglCameraOptions = LwjglCameraOptions(),
+    options: Canvas3DOptions = Canvas3DOptions(),
     sceneRevision: Long = 0L,
 ) {
+    val cameraOptions = LwjglCameraOptions.from(options)
     val canvas = remember(solid, cameraOptions, sceneRevision) { LwjglSolidCanvas(solid, cameraOptions) }
     val scope = rememberCoroutineScope()
 

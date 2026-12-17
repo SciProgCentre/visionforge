@@ -1,5 +1,7 @@
 package space.kscience.visionforge.lwjgl
 
+import space.kscience.visionforge.solid.specifications.CameraScheme
+import space.kscience.visionforge.solid.specifications.Canvas3DOptions
 import kotlin.test.*
 
 // LLM generated code: validate orbit-camera projection and bounded interactive controls.
@@ -49,16 +51,40 @@ class OrbitCameraTest {
     @Test
     fun cameraOptionsInitializePoseAndProjection() {
         val defaults = OrbitCamera()
-        assertEquals(0.65f, defaults.yaw)
-        assertEquals(0.45f, defaults.pitch)
-        assertEquals(5f, defaults.distance)
+        assertEquals(CameraScheme.INITIAL_AZIMUTH.toFloat(), defaults.yaw)
+        assertEquals(CameraScheme.INITIAL_LATITUDE.toFloat(), defaults.pitch)
+        assertEquals(CameraScheme.INITIAL_DISTANCE.toFloat(), defaults.distance)
 
-        val options = LwjglCameraOptions(yawRadians = 1f, pitchRadians = 2f, distance = 8f, fieldOfViewDegrees = 60f)
+        val canvasOptions = Canvas3DOptions {
+            camera.azimuth = 1.0
+            camera.latitude = 0.7
+            camera.distance = 800.0
+            camera.fov = 60
+            camera.nearClip = 0.5
+            camera.farClip = 5000.0
+        }
+        val options = LwjglCameraOptions.from(canvasOptions)
         val custom = OrbitCamera(options)
         assertEquals(1f, custom.yaw)
-        assertEquals((Math.PI / 2.0 - 0.01).toFloat(), custom.pitch, 0.000001f)
-        assertEquals(8f, custom.distance)
+        assertEquals(0.7f, custom.pitch)
+        assertEquals(800f, custom.distance)
         assertNotEquals(defaults.viewProjectionMatrix(800, 600).toList(), custom.viewProjectionMatrix(800, 600).toList())
+
+        val clippingCamera = OrbitCamera(
+            LwjglCameraOptions(yawRadians = 0f, pitchRadians = 0f, distance = 10f, nearClip = 0.5f, farClip = 5000f),
+        )
+        val projection = clippingCamera.viewProjectionMatrix(800, 600)
+        val near = options.nearClip
+        val far = options.farClip
+        assertEquals((far + near) / (near - far), projection[10], 0.000001f)
+        assertEquals(
+            2f * far * near / (near - far),
+            projection[14] + projection[10] * clippingCamera.distance,
+            0.0001f,
+        )
+
+        val largeDistance = OrbitCamera(LwjglCameraOptions(distance = 800f))
+        assertEquals(800f, largeDistance.distance)
 
         val widerFieldOfView = OrbitCamera(LwjglCameraOptions(fieldOfViewDegrees = 60f))
         assertNotEquals(defaults.viewProjectionMatrix(800, 600).toList(), widerFieldOfView.viewProjectionMatrix(800, 600).toList())
@@ -68,8 +94,11 @@ class OrbitCameraTest {
     fun cameraOptionsRejectInvalidAndUnsupportedValues() {
         assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(yawRadians = Float.NaN) }
         assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(pitchRadians = Float.POSITIVE_INFINITY) }
-        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(distance = 0.1f) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(distance = 0f) }
         assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(fieldOfViewDegrees = 0.5f) }
         assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(fieldOfViewDegrees = 180f) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(nearClip = 0f) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(nearClip = Float.NaN) }
+        assertFailsWith<IllegalArgumentException> { LwjglCameraOptions(nearClip = 10f, farClip = 10f) }
     }
 }

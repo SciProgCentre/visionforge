@@ -10,6 +10,7 @@ import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.Vision
 import space.kscience.visionforge.compose.ComposeVisionRenderer
 import space.kscience.visionforge.solid.Solid
+import space.kscience.visionforge.solid.specifications.Canvas3DOptions
 
 // LLM generated code: expose the LWJGL solid view through Compose renderer selection.
 public class LwjglRendererPlugin : AbstractPlugin(), ComposeVisionRenderer {
@@ -18,11 +19,10 @@ public class LwjglRendererPlugin : AbstractPlugin(), ComposeVisionRenderer {
     override fun rateVision(vision: Vision): Int =
         if (vision is Solid) ComposeVisionRenderer.DEFAULT_RATING else ComposeVisionRenderer.ZERO_RATING
 
-    @Suppress("UNUSED_PARAMETER")
     @Composable
     override fun render(name: Name, vision: Vision, meta: Meta) {
         require(vision is Solid) { "Expected Solid but found ${vision::class}" }
-        LwjglSolidView(vision)
+        LwjglSolidView(vision, options = Canvas3DOptions.read(meta))
     }
 
     override fun content(target: String): Map<Name, Any> =
