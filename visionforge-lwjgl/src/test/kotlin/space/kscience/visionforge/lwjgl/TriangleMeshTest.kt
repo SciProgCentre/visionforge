@@ -84,8 +84,8 @@ class TriangleMeshTest {
         assertSame(prototype, first.renderSource())
         assertSame(firstMesh, secondMesh)
         assertEquals(1, builds)
-        assertEquals(-2f, SolidTransform.from(first, prototype).position.x)
-        assertEquals(2f, SolidTransform.from(second, prototype).position.x)
+        assertEquals(-2f, SolidTransform.from(first).position.x)
+        assertEquals(2f, SolidTransform.from(second).position.x)
     }
 
     @Test

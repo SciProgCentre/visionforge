@@ -436,7 +436,7 @@ internal class LwjglSolidCanvas(
             return
         }
         if (!visible) return
-        val transforms = parentTransforms + SolidTransform.from(node, source)
+        val transforms = parentTransforms + SolidTransform.from(node)
         (val color, val usedFallback) = node.resolveMaterialColor(defaultColor)
         if (usedFallback) {
             logger.warning("Invalid material color at $path; using the default blue")

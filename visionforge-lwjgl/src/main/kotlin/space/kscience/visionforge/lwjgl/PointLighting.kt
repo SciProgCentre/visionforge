@@ -36,7 +36,7 @@ internal fun Solid.collectPointLights(
         false
     }
     if (!visible) return emptyList()
-    val transforms = parentTransforms + SolidTransform.from(this, source)
+    val transforms = parentTransforms + SolidTransform.from(this)
     return when (source) {
         is SolidContainer -> (this as? SolidContainer)?.visions?.values.orEmpty().flatMap { child ->
             child.collectPointLights(transforms, visible, layerSelection)
