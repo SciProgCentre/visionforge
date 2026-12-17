@@ -1,12 +1,14 @@
 package space.kscience.visionforge.lwjgl
 
+import space.kscience.kmath.complex.Quaternion
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
+import space.kscience.kmath.geometry.euclidean3d.RotationOrder
 import space.kscience.visionforge.solid.*
 import space.kscience.visionforge.visible
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// LLM generated code: verify point-light world transforms, visibility and safe property handling.
+// LLM generated code: verify point-light world transforms, rotation conventions, visibility and safe property handling.
 class PointLightingTest {
     @Test
     fun appliesNestedGroupAndLightTransforms() {
@@ -35,6 +37,100 @@ class PointLightingTest {
         assertEquals(0f, contribution.position.x, absoluteTolerance = 0.0001f)
         assertEquals(2f, contribution.position.y, absoluteTolerance = 0.0001f)
         assertEquals(0f, contribution.position.z, absoluteTolerance = 0.0001f)
+    }
+
+    @Test
+    fun appliesDefaultThreeJsEulerOrder() {
+        val transform = SolidTransform.from(
+            SolidGroup().apply {
+                rotationX = (Math.PI / 2.0).toFloat()
+                rotationY = (Math.PI / 2.0).toFloat()
+            },
+        )
+
+        val rotated = transform.apply(Float32Vector3D(1f, 0f, 0f))
+        assertEquals(0f, rotated.x, absoluteTolerance = 0.0001f)
+        assertEquals(1f, rotated.y, absoluteTolerance = 0.0001f)
+        assertEquals(0f, rotated.z, absoluteTolerance = 0.0001f)
+    }
+
+    @Test
+    fun appliesExplicitThreeJsEulerOrder() {
+        val transform = SolidTransform.from(
+            SolidGroup().apply {
+                rotationX = (Math.PI / 2.0).toFloat()
+                rotationY = (Math.PI / 2.0).toFloat()
+                rotationOrder = RotationOrder.YXZ
+            },
+        )
+
+        val rotated = transform.apply(Float32Vector3D(1f, 0f, 0f))
+        assertEquals(0f, rotated.x, absoluteTolerance = 0.0001f)
+        assertEquals(0f, rotated.y, absoluteTolerance = 0.0001f)
+        assertEquals(-1f, rotated.z, absoluteTolerance = 0.0001f)
+    }
+
+    @Test
+    fun appliesQuaternionRotation() {
+        val transform = SolidTransform.from(
+            SolidGroup().apply {
+                quaternion = Quaternion(0.70710677, 0.0, 0.0, 0.70710677)
+            },
+        )
+
+        val rotated = transform.apply(Float32Vector3D(1f, 0f, 0f))
+        assertEquals(0f, rotated.x, absoluteTolerance = 0.0001f)
+        assertEquals(1f, rotated.y, absoluteTolerance = 0.0001f)
+        assertEquals(0f, rotated.z, absoluteTolerance = 0.0001f)
+    }
+
+    @Test
+    fun childLightRotationIsComposedInGroupLocalSpace() {
+        val scene = SolidGroup().apply {
+            rotationX = (Math.PI / 2.0).toFloat()
+            solidGroup("nested") {
+                rotationY = (Math.PI / 2.0).toFloat()
+                pointLight(0f, 1f, 0f, name = "point")
+            }
+        }
+
+        val position = scene.collectPointLights().single().position
+        assertEquals(0f, position.x, absoluteTolerance = 0.0001f)
+        assertEquals(0f, position.y, absoluteTolerance = 0.0001f)
+        assertEquals(1f, position.z, absoluteTolerance = 0.0001f)
+    }
+
+    @Test
+    fun referenceRootUsesItsOwnTransformAndComposesPrototypeChildren() {
+        val prototype = SolidGroup().apply {
+            position = Float32Vector3D(10f, 0f, 0f)
+            quaternion = Quaternion(0.70710677, 0.0, 0.0, 0.70710677)
+            solidGroup("child") {
+                position = Float32Vector3D(0f, 1f, 0f)
+            }
+        }
+        val scene = SolidGroup().apply {
+            prototypes { set("model", prototype) }
+        }
+        val reference = scene.ref(space.kscience.dataforge.names.Name.parse("model"), "instance")
+        val child = reference.getVision(space.kscience.dataforge.names.Name.parse("child"))!!
+        val childSource = child.renderSource()
+
+        val defaultPosition = SolidTransform.from(reference, prototype).apply(
+            SolidTransform.from(child, childSource).apply(Float32Vector3D(0f, 0f, 0f)),
+        )
+        assertEquals(0f, defaultPosition.x, absoluteTolerance = 0.0001f)
+        assertEquals(1f, defaultPosition.y, absoluteTolerance = 0.0001f)
+        assertEquals(0f, defaultPosition.z, absoluteTolerance = 0.0001f)
+
+        reference.x = 2f
+        reference.rotationZ = (Math.PI / 2.0).toFloat()
+        val overriddenPosition = SolidTransform.from(reference, prototype).apply(
+            SolidTransform.from(child, childSource).apply(Float32Vector3D(0f, 0f, 0f)),
+        )
+        assertEquals(1f, overriddenPosition.x, absoluteTolerance = 0.0001f)
+        assertEquals(0f, overriddenPosition.y, absoluteTolerance = 0.0001f)
+        assertEquals(0f, overriddenPosition.z, absoluteTolerance = 0.0001f)
     }
 
     @Test
