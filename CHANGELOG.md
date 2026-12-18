@@ -10,6 +10,7 @@
 - Consumer bundle regression check for Makio MeshLine dependency resolution.
 
 ### Changed
+- Replace color chooser library for compose-multiplatform
 - Cap method in GeometryBuilder replaced with `face`
 - Migrated from OpenGl to WebGPURenderer in Three.js
 - Minimal JDK updated to 25
