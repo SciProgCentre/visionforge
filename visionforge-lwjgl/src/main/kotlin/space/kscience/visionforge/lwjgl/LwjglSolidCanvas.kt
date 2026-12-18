@@ -4,13 +4,9 @@ import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.*
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.lwjgl.opengl.awt.GLData
-import space.kscience.dataforge.meta.number
-import space.kscience.dataforge.names.Name
-import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
-import space.kscience.visionforge.solid.*
+import space.kscience.visionforge.solid.Solid
 import java.awt.EventQueue
 import java.awt.event.*
-import java.util.logging.Logger
 
 // LLM generated code: experimental OpenGL preview for opaque and transparent triangle/polyline solids with orbit controls.
 internal class LwjglSolidCanvas(
@@ -49,7 +45,6 @@ internal class LwjglSolidCanvas(
     private var lineBatches: List<LineDrawBatch> = emptyList()
     private var opaqueLineVertexCount = 0
     private val lineWidthRange = BufferUtils.createFloatBuffer(2)
-    private val meshCache = TriangleMeshCache()
     @Volatile
     private var sceneDirty = false
     @Volatile
@@ -264,35 +259,20 @@ internal class LwjglSolidCanvas(
     }
 
     private fun rebuildScene() {
-        meshCache.clear()
         val selectedLayers = layerSelection
         ambientLighting = resolveAmbientLighting(solid.collectAmbientLights(layerSelection = selectedLayers))
         pointLights = solid.collectPointLights(layerSelection = selectedLayers).take(MAX_POINT_LIGHTS)
-        val opaqueTriangles = ArrayList<Float>()
-        val transparentTriangles = ArrayList<Float>()
-        val opaqueLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
-        val transparentLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
-        val transparentItems = ArrayList<TransparentDrawItem>()
-        visit(
-            solid,
-            "root",
-            emptyList(),
-            true,
-            opaqueTriangles,
-            transparentTriangles,
-            opaqueLinesByWidth,
-            transparentLinesByWidth,
-            transparentItems,
-            selectedLayers,
-        )
-        vertexCount = uploadMesh(opaqueTriangles, vertexArray, vertexBuffer)
-        uploadMesh(transparentTriangles, transparentVertexArray, transparentVertexBuffer)
-        val opaqueLineData = flattenLines(opaqueLinesByWidth, TransparentPrimitive.LINES)
-        val transparentLineData = flattenLines(transparentLinesByWidth, TransparentPrimitive.LINES, transparentItems)
-        opaqueLineVertexCount = uploadMesh(opaqueLineData.first, lineVertexArray, lineVertexBuffer)
-        uploadMesh(transparentLineData.first, transparentLineVertexArray, transparentLineVertexBuffer)
-        lineBatches = opaqueLineData.second
-        transparentDrawItems = transparentItems
+        val geometry = SceneGeometryBuilder(
+            defaultColor,
+            lineWidthRange.get(0),
+            lineWidthRange.get(1),
+        ).build(solid, selectedLayers)
+        vertexCount = uploadMesh(geometry.opaqueTriangles, vertexArray, vertexBuffer)
+        uploadMesh(geometry.transparentTriangles, transparentVertexArray, transparentVertexBuffer)
+        opaqueLineVertexCount = uploadMesh(geometry.opaqueLines, lineVertexArray, lineVertexBuffer)
+        uploadMesh(geometry.transparentLines, transparentLineVertexArray, transparentLineVertexBuffer)
+        lineBatches = geometry.opaqueLineBatches
+        transparentDrawItems = geometry.transparentItems
     }
 
     private fun uploadMesh(vertices: List<Float>, array: IntArray, buffer: IntArray): Int {
@@ -323,196 +303,9 @@ internal class LwjglSolidCanvas(
         return vertexCount
     }
 
-    private fun flattenLines(
-        linesByWidth: Map<Float, List<Float>>,
-        primitive: TransparentPrimitive,
-        drawItems: MutableList<TransparentDrawItem>? = null,
-    ): Pair<List<Float>, List<LineDrawBatch>> {
-        val vertices = ArrayList<Float>()
-        val batches = ArrayList<LineDrawBatch>()
-        linesByWidth.forEach { (width, lineVertices) ->
-            if (lineVertices.isEmpty()) return@forEach
-            val first = vertices.size / 7
-            vertices.addAll(lineVertices)
-            val count = lineVertices.size / 7
-            if (drawItems == null) {
-                batches.add(LineDrawBatch(width, first, count))
-            } else {
-                var vertex = 0
-                while (vertex < count) {
-                    drawItems.add(
-                        TransparentDrawItem(
-                            first = first + vertex,
-                            count = 2,
-                            primitive = primitive,
-                            centerX = (lineVertices[vertex * 7] + lineVertices[(vertex + 1) * 7]) / 2f,
-                            centerY = (lineVertices[vertex * 7 + 1] + lineVertices[(vertex + 1) * 7 + 1]) / 2f,
-                            centerZ = (lineVertices[vertex * 7 + 2] + lineVertices[(vertex + 1) * 7 + 2]) / 2f,
-                            width = width,
-                        ),
-                    )
-                    vertex += 2
-                }
-            }
-        }
-        return vertices to batches
-    }
-
-
-    private fun appendTriangleMesh(
-        mesh: TriangleMesh,
-        transforms: List<SolidTransform>,
-        red: Float,
-        green: Float,
-        blue: Float,
-        opacity: Float,
-        opaqueTriangles: MutableList<Float>,
-        transparentTriangles: MutableList<Float>,
-        transparentItems: MutableList<TransparentDrawItem>,
-    ) {
-        val output = if (opacity < 1f) transparentTriangles else opaqueTriangles
-        val first = output.size / 7
-        var centerX = 0f
-        var centerY = 0f
-        var centerZ = 0f
-        for (index in mesh.vertices.indices step 3) {
-            val point = transforms.asReversed().fold(
-                Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
-            ) { current, transform -> transform.apply(current) }
-            output.add(point.x)
-            output.add(point.y)
-            output.add(point.z)
-            centerX += point.x
-            centerY += point.y
-            centerZ += point.z
-            output.add(red)
-            output.add(green)
-            output.add(blue)
-            output.add(opacity)
-        }
-        val count = mesh.vertices.size / 3
-        if (opacity < 1f && count > 0) {
-            transparentItems.add(
-                TransparentDrawItem(
-                    first = first,
-                    count = count,
-                    primitive = TransparentPrimitive.TRIANGLES,
-                    centerX = centerX / count,
-                    centerY = centerY / count,
-                    centerZ = centerZ / count,
-                ),
-            )
-        }
-    }
-
-    private fun Solid.toRenderableTriangleMesh(): TriangleMesh = when (this) {
-        is Composite -> toTriangleMesh()
-        is GeometrySolid -> toTriangleMesh()
-        else -> error("${this::class.simpleName} does not provide triangle geometry")
-    }
-
-    private fun visit(
-        node: Solid,
-        path: String,
-        parentTransforms: List<SolidTransform>,
-        parentVisible: Boolean,
-        opaqueTriangles: MutableList<Float>,
-        transparentTriangles: MutableList<Float>,
-        opaqueLines: MutableMap<Float, MutableList<Float>>,
-        transparentLines: MutableMap<Float, MutableList<Float>>,
-        transparentItems: MutableList<TransparentDrawItem>,
-        selectedLayers: LwjglLayerSelection,
-    ) {
-        val source = try {
-            node.renderSource()
-        } catch (exception: Exception) {
-            logger.warning("Could not resolve ${node::class.simpleName} at $path: ${exception.message}")
-            return
-        }
-        val visible = try {
-            node.isEffectivelyVisible(parentVisible)
-        } catch (exception: Exception) {
-            logger.warning("Could not determine visibility for ${node::class.simpleName} at $path: ${exception.message}")
-            return
-        }
-        if (!visible) return
-        val transforms = parentTransforms + SolidTransform.from(node)
-        (val color, val usedFallback) = node.resolveMaterialColor(defaultColor)
-        if (usedFallback) {
-            logger.warning("Invalid material color at $path; using the default blue")
-        }
-        (val red, val green, val blue) = color
-        val opacity = node.resolveMaterialOpacity()
-        when {
-            node is SolidContainer && source is SolidContainer -> node.visions.forEach { (name, child) ->
-                visit(
-                    node = child,
-                    path = "$path/$name",
-                    parentTransforms = transforms,
-                    parentVisible = true,
-                    opaqueTriangles = opaqueTriangles,
-                    transparentTriangles = transparentTriangles,
-                    opaqueLines = opaqueLines,
-                    transparentLines = transparentLines,
-                    transparentItems = transparentItems,
-                    selectedLayers = selectedLayers,
-                )
-            }
-            source is LightSource -> if (source !== node) {
-                logger.warning("Referenced light ${source::class.simpleName} at $path is not rendered as a light")
-            }
-            source is Composite || source is GeometrySolid -> {
-                if (selectedLayers.includesRenderable(node, source)) {
-                    try {
-                        if (source !== node && node.properties[Solid.GEOMETRY_KEY] != null) {
-                            logger.warning("Geometry overrides on ${node::class.simpleName} at $path are ignored")
-                        }
-                        appendTriangleMesh(
-                            mesh = meshCache.getOrBuild(source) { it.toRenderableTriangleMesh() },
-                            transforms = transforms,
-                            red = red,
-                            green = green,
-                            blue = blue,
-                            opacity = opacity,
-                            opaqueTriangles = opaqueTriangles,
-                            transparentTriangles = transparentTriangles,
-                            transparentItems = transparentItems,
-                        )
-                    } catch (exception: Exception) {
-                        logger.warning("Could not build ${source::class.simpleName} at $path: ${exception.message}")
-                    }
-                }
-            }
-            source is PolyLine && selectedLayers.includesRenderable(node, source) -> {
-                val mesh = source.toLineMesh()
-                val minWidth = lineWidthRange.get(0)
-                val maxWidth = lineWidthRange.get(1)
-                val requestedWidth = node.readProperty(Name.of("thickness"), inherited = false).number
-                    ?.toFloat()?.takeIf(Float::isFinite) ?: source.thickness.toFloat()
-                val width = requestedWidth.coerceIn(minWidth, maxWidth)
-                val lineOutput = if (opacity < 1f) transparentLines else opaqueLines
-                val lineVertices = lineOutput.getOrPut(width) { ArrayList() }
-                for (index in mesh.vertices.indices step 3) {
-                    val point = transforms.asReversed().fold(
-                        Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
-                    ) { current, transform -> transform.apply(current) }
-                    lineVertices.add(point.x)
-                    lineVertices.add(point.y)
-                    lineVertices.add(point.z)
-                    lineVertices.add(red)
-                    lineVertices.add(green)
-                    lineVertices.add(blue)
-                    lineVertices.add(opacity)
-                }
-            }
-            else -> logger.warning("Unsupported solid ${source::class.simpleName} at $path")
-        }
-    }
-
     private fun createLineProgram() {
-        val vertexShader = compileShader(
-            GL20C.GL_VERTEX_SHADER,
-            """
+        lineShaderProgram[0] = linkProgram(
+            vertexSource = """
                 #version 150
                 in vec3 position;
                 in vec4 vertexColor;
@@ -523,10 +316,7 @@ internal class LwjglSolidCanvas(
                     gl_Position = viewProjection * vec4(position, 1.0);
                 }
             """.trimIndent(),
-        )
-        val fragmentShader = compileShader(
-            GL20C.GL_FRAGMENT_SHADER,
-            """
+            fragmentSource = """
                 #version 150
                 in vec4 materialColor;
                 out vec4 color;
@@ -535,23 +325,11 @@ internal class LwjglSolidCanvas(
                 }
             """.trimIndent(),
         )
-        lineShaderProgram[0] = GL20C.glCreateProgram()
-        GL20C.glAttachShader(lineShaderProgram[0], vertexShader)
-        GL20C.glAttachShader(lineShaderProgram[0], fragmentShader)
-        GL20C.glBindAttribLocation(lineShaderProgram[0], 0, "position")
-        GL20C.glBindAttribLocation(lineShaderProgram[0], 1, "vertexColor")
-        GL20C.glLinkProgram(lineShaderProgram[0])
-        check(GL20C.glGetProgrami(lineShaderProgram[0], GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE) {
-            GL20C.glGetProgramInfoLog(lineShaderProgram[0])
-        }
-        GL20C.glDeleteShader(vertexShader)
-        GL20C.glDeleteShader(fragmentShader)
     }
 
     private fun createProgram() {
-        val vertexShader = compileShader(
-            GL20C.GL_VERTEX_SHADER,
-            """
+        shaderProgram[0] = linkProgram(
+            vertexSource = """
                 #version 150
                 in vec3 position;
                 in vec4 vertexColor;
@@ -564,10 +342,7 @@ internal class LwjglSolidCanvas(
                     gl_Position = viewProjection * vec4(position, 1.0);
                 }
             """.trimIndent(),
-        )
-        val fragmentShader = compileShader(
-            GL20C.GL_FRAGMENT_SHADER,
-            """
+            fragmentSource = """
                 #version 150
                 in vec3 worldPosition;
                 in vec4 materialColor;
@@ -594,17 +369,23 @@ internal class LwjglSolidCanvas(
                 }
             """.trimIndent(),
         )
-        shaderProgram[0] = GL20C.glCreateProgram()
-        GL20C.glAttachShader(shaderProgram[0], vertexShader)
-        GL20C.glAttachShader(shaderProgram[0], fragmentShader)
-        GL20C.glBindAttribLocation(shaderProgram[0], 0, "position")
-        GL20C.glBindAttribLocation(shaderProgram[0], 1, "vertexColor")
-        GL20C.glLinkProgram(shaderProgram[0])
-        check(GL20C.glGetProgrami(shaderProgram[0], GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE) {
-            GL20C.glGetProgramInfoLog(shaderProgram[0])
+    }
+
+    private fun linkProgram(vertexSource: String, fragmentSource: String): Int {
+        val vertexShader = compileShader(GL20C.GL_VERTEX_SHADER, vertexSource)
+        val fragmentShader = compileShader(GL20C.GL_FRAGMENT_SHADER, fragmentSource)
+        val program = GL20C.glCreateProgram()
+        GL20C.glAttachShader(program, vertexShader)
+        GL20C.glAttachShader(program, fragmentShader)
+        GL20C.glBindAttribLocation(program, 0, "position")
+        GL20C.glBindAttribLocation(program, 1, "vertexColor")
+        GL20C.glLinkProgram(program)
+        check(GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE) {
+            GL20C.glGetProgramInfoLog(program)
         }
         GL20C.glDeleteShader(vertexShader)
         GL20C.glDeleteShader(fragmentShader)
+        return program
     }
 
     private fun compileShader(type: Int, source: String): Int = GL20C.glCreateShader(type).also { shader ->
@@ -617,9 +398,5 @@ internal class LwjglSolidCanvas(
 
     private companion object {
         const val ALIASED_LINE_WIDTH_RANGE: Int = 0x846E
-        val logger: Logger = Logger.getLogger(LwjglSolidCanvas::class.java.name)
     }
-
-    private data class LineDrawBatch(val width: Float, val first: Int, val count: Int)
-
 }
