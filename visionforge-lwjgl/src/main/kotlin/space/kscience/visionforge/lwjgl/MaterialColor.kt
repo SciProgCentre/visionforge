@@ -5,6 +5,7 @@ import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.Colors
 import space.kscience.visionforge.solid.Solid
 import space.kscience.visionforge.solid.SolidMaterial
+import space.kscience.visionforge.solid.prototype
 import java.lang.reflect.Modifier
 
 // LLM generated code: resolve inherited solid material metadata into opaque RGB vertex colors.
@@ -27,7 +28,7 @@ internal fun Solid.resolveMaterialColor(
     fallback: RgbColor = RgbColor.BLUE,
     inherited: Boolean = true,
 ): MaterialColorResolution {
-    val meta = readProperty(SolidMaterial.MATERIAL_COLOR_KEY, inherited = inherited)
+    val meta = materialColorMeta(inherited)
         ?: return MaterialColorResolution(fallback, usedFallback = false)
     if (meta.value == null && !meta.hasColorComponents()) {
         return MaterialColorResolution(fallback, usedFallback = false)
@@ -35,6 +36,32 @@ internal fun Solid.resolveMaterialColor(
     val color = meta.toRgbColor()
     return MaterialColorResolution(color ?: fallback, usedFallback = color == null)
 }
+
+private fun Solid.materialColorMeta(inherited: Boolean): Meta? {
+    if (!inherited) {
+        return readProperty(SolidMaterial.MATERIAL_COLOR_KEY, inherited = false)
+            ?.takeIf { it.value != null || it.hasColorComponents() }
+    }
+
+    var current: Solid? = this
+    while (current != null) {
+        val sceneNode = current
+        var prototypeLayer: Solid = sceneNode
+        while (true) {
+            prototypeLayer.directMaterialColorMeta()?.let { return it }
+            val prototype = prototypeLayer.prototype
+            if (prototype === prototypeLayer) break
+            prototypeLayer = prototype
+        }
+        current = sceneNode.parent as? Solid
+    }
+    return null
+}
+
+private fun Solid.directMaterialColorMeta(): Meta? = readProperty(
+    SolidMaterial.MATERIAL_COLOR_KEY,
+    inherited = false,
+).takeIf { it?.value != null || it?.hasColorComponents() == true }
 
 internal fun Meta.toRgbColor(): RgbColor? {
     if (value == null && !hasColorComponents()) return null
