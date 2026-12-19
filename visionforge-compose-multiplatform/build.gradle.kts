@@ -27,6 +27,7 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation(libs.compose.colorpicker)
+                implementation(libs.compose.splitpane)
             }
         }
     }

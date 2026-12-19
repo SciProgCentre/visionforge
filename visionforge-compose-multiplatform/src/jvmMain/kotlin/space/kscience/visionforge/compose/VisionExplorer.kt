@@ -1,6 +1,7 @@
 package space.kscience.visionforge.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -19,6 +21,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.splitpane.ExperimentalSplitPaneApi
+import org.jetbrains.compose.splitpane.HorizontalSplitPane
+import org.jetbrains.compose.splitpane.VerticalSplitPane
+import org.jetbrains.compose.splitpane.rememberSplitPaneState
 import space.kscience.dataforge.meta.MutableMeta
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.NameToken
@@ -45,6 +51,16 @@ public fun resolveVisibleVision(root: Vision, path: Name): Vision? {
 
 public fun resolveSelectedVision(root: Vision, selectedName: Name?): Vision? =
     selectedName?.let { resolveVisibleVision(root, it) }
+
+// LLM generated code: build selectable root-to-leaf name crumbs for the vision property inspector.
+internal fun visionNameCrumbs(path: Name): List<Pair<String, Name>> = buildList {
+    add("Scene" to Name.EMPTY)
+    var current = Name.EMPTY
+    path.tokens.forEach { token ->
+        current += token
+        add(token.toString() to current)
+    }
+}
 
 @Composable
 private fun rememberCompositionRevision(root: Vision): Int {
@@ -86,12 +102,15 @@ private fun VisionTreeContent(
     root: Vision,
     selectedName: Name?,
     onSelect: (Name) -> Unit,
+    expandedNodes: MutableState<Set<VisionTreeNodeKey>>,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.verticalScroll(rememberScrollState())) {
-        VisionTreeNode(root, Name.EMPTY, "Scene", selectedName, onSelect, 0)
+        VisionTreeNode(root, Name.EMPTY, "Scene", selectedName, onSelect, expandedNodes, 0)
     }
 }
+
+private data class VisionTreeNodeKey(val vision: Vision, val path: Name)
 
 @Composable
 private fun VisionTreeNode(
@@ -100,29 +119,45 @@ private fun VisionTreeNode(
     label: String,
     selectedName: Name?,
     onSelect: (Name) -> Unit,
+    expandedNodes: MutableState<Set<VisionTreeNodeKey>>,
     depth: Int,
 ) {
     val children = visibleVisionChildren(vision)
-    var expanded by remember(vision, path) { mutableStateOf(false) }
+    val nodeKey = VisionTreeNodeKey(vision, path)
+    val expanded = nodeKey in expandedNodes.value
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = (depth * 12).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (children.isNotEmpty()) {
-            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.width(40.dp)) {
+            TextButton(
+                onClick = {
+                    expandedNodes.value = if (expanded) expandedNodes.value - nodeKey else expandedNodes.value + nodeKey
+                },
+                modifier = Modifier.width(40.dp),
+            ) {
                 Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, "Toggle children")
             }
         } else {
             Spacer(Modifier.width(40.dp))
         }
-        TextButton(onClick = { onSelect(path) }, modifier = Modifier.weight(1f)) {
-            Text(label, color = if (selectedName == path) MaterialTheme.colors.primary else Color.Unspecified)
+        TextButton(
+            onClick = { onSelect(path) },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 12.dp),
+        ) {
+            Text(
+                label,
+                color = if (selectedName == path) MaterialTheme.colors.primary else Color.Unspecified,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
     if (expanded) {
         children.forEach { (token, child) ->
             key(child, path + token) {
-                VisionTreeNode(child, path + token, token.toString(), selectedName, onSelect, depth + 1)
+                VisionTreeNode(child, path + token, token.toString(), selectedName, onSelect, expandedNodes, depth + 1)
             }
         }
     }
@@ -136,7 +171,8 @@ public fun VisionTree(
     modifier: Modifier = Modifier,
 ) {
     rememberCompositionRevision(root)
-    VisionTreeContent(root, selectedName, onSelect, modifier)
+    val expandedNodes = remember(root) { mutableStateOf<Set<VisionTreeNodeKey>>(emptySet()) }
+    VisionTreeContent(root, selectedName, onSelect, expandedNodes, modifier)
 }
 
 @Composable
@@ -153,35 +189,48 @@ public fun VisionPropertyInspector(
 
     if (selectedName == null) return
 
-    val mutableVision = selectedVision as? MutableVision
-    if (mutableVision == null) {
-        Text("This vision is not mutable", modifier = modifier.padding(12.dp))
-        return
-    }
-
-    val rootMeta: MutableMeta = remember(mutableVision) { mutableVision.writeProperties() }
-    val updates = remember(mutableVision) {
-        mutableVision.eventFlow.filterIsInstance<VisionPropertyChangedEvent>().map { it.propertyName }
-    }
-    Column(modifier.verticalScroll(rememberScrollState())) {
-        Text(if (selectedName.isEmpty()) "Scene properties" else selectedName.toString())
-        PropertyEditor(
-            rootMeta = rootMeta,
-            getPropertyState = { name ->
-                when {
-                    mutableVision.properties[name] != null -> EditorPropertyState.Defined
-                    mutableVision.readProperty(name) != null -> EditorPropertyState.Default("vision")
-                    else -> EditorPropertyState.Undefined
+    Column(modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            visionNameCrumbs(selectedName).forEachIndexed { index, (label, path) ->
+                if (index > 0) Text("›", color = Color.Gray)
+                TextButton(onClick = { onSelect(path) }) {
+                    Text(label, maxLines = 1)
                 }
-            },
-            updates = updates,
-            name = Name.EMPTY,
-            rootDescriptor = mutableVision.descriptor,
-        )
+            }
+        }
+
+        val mutableVision = selectedVision as? MutableVision
+        if (mutableVision == null) {
+            Text("This vision is not mutable", modifier = Modifier.padding(12.dp))
+        } else {
+            val rootMeta: MutableMeta = remember(mutableVision) { mutableVision.writeProperties() }
+            val updates = remember(mutableVision) {
+                mutableVision.eventFlow.filterIsInstance<VisionPropertyChangedEvent>().map { it.propertyName }
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                PropertyEditor(
+                    rootMeta = rootMeta,
+                    getPropertyState = { name ->
+                        when {
+                            mutableVision.properties[name] != null -> EditorPropertyState.Defined
+                            mutableVision.readProperty(name) != null -> EditorPropertyState.Default("vision")
+                            else -> EditorPropertyState.Undefined
+                        }
+                    },
+                    updates = updates,
+                    name = Name.EMPTY,
+                    rootDescriptor = mutableVision.descriptor,
+                )
+            }
+        }
     }
 }
 
 @Composable
+@OptIn(ExperimentalSplitPaneApi::class)
 public fun VisionSidePanel(
     root: Vision,
     selectedName: Name?,
@@ -193,7 +242,9 @@ public fun VisionSidePanel(
     LaunchedEffect(root, selectedName, revision) {
         if (selectedName != null && resolveSelectedVision(root, selectedName) == null) onSelect(null)
     }
-    Column(modifier.width(360.dp).fillMaxHeight().background(MaterialTheme.colors.surface)) {
+    val expandedNodes = remember(root) { mutableStateOf<Set<VisionTreeNodeKey>>(emptySet()) }
+    val treePropertySplitState = rememberSplitPaneState(initialPositionPercentage = 0.45f)
+    Column(modifier.fillMaxSize()) {
         var showingSceneProperties by remember(root) { mutableStateOf(false) }
         TabRow(selectedTabIndex = if (showingSceneProperties) 1 else 0) {
             Tab(
@@ -208,43 +259,111 @@ public fun VisionSidePanel(
             )
         }
         if (showingSceneProperties) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                scenePropertiesContent?.invoke() ?: Text("No scene properties", Modifier.padding(12.dp))
+            Card(Modifier.fillMaxSize().padding(12.dp)) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    scenePropertiesContent?.invoke() ?: Text("No scene properties")
+                }
             }
         } else {
             val selectedVision = resolveSelectedVision(root, selectedName)
-            if (selectedName == null || selectedVision == null) {
-                VisionTreeContent(root, selectedName, onSelect, Modifier.fillMaxSize())
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    VisionTreeContent(root, selectedName, onSelect, Modifier.weight(0.45f).fillMaxWidth())
-                    Divider()
-                    key(selectedName, selectedVision) {
-                        VisionPropertyInspector(
-                            root = root,
-                            selectedName = selectedName,
-                            onSelect = onSelect,
-                            modifier = Modifier.weight(0.55f).fillMaxWidth(),
-                        )
+            val hasSelection = selectedName != null && selectedVision != null
+            if (hasSelection) {
+                // LLM generated code: let users resize the tree and property inspector independently.
+                VerticalSplitPane(
+                    modifier = Modifier.fillMaxSize().padding(12.dp),
+                    splitPaneState = treePropertySplitState,
+                ) {
+                    first(minSize = 120.dp) {
+                        Card(Modifier.fillMaxSize().padding(bottom = 6.dp)) {
+                            VisionTreeContent(
+                                root,
+                                selectedName,
+                                onSelect,
+                                expandedNodes,
+                                Modifier.fillMaxSize().padding(8.dp),
+                            )
+                        }
                     }
+                    second(minSize = 180.dp) {
+                        Card(Modifier.fillMaxSize().padding(top = 6.dp)) {
+                            key(selectedName, selectedVision) {
+                                VisionPropertyInspector(
+                                    root = root,
+                                    selectedName = selectedName,
+                                    onSelect = onSelect,
+                                    modifier = Modifier.fillMaxSize().padding(12.dp),
+                                )
+                            }
+                        }
+                    }
+                    splitter {
+                        visiblePart {
+                            Box(
+                                Modifier.fillMaxWidth().height(1.dp)
+                                    .background(MaterialTheme.colors.onSurface.copy(alpha = 0.2f)),
+                            )
+                        }
+                        handle {
+                            Box(
+                                Modifier.markAsHandle().height(8.dp).fillMaxWidth()
+                                    .background(MaterialTheme.colors.onSurface.copy(alpha = 0.12f)),
+                            )
+                        }
+                    }
+                }
+            } else {
+                Card(Modifier.fillMaxSize().padding(12.dp)) {
+                    VisionTreeContent(
+                        root,
+                        selectedName,
+                        onSelect,
+                        expandedNodes,
+                        Modifier.fillMaxSize().padding(8.dp),
+                    )
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalSplitPaneApi::class)
 @Composable
 public fun VisionCanvasWithSidebar(
     canvas: @Composable (Modifier) -> Unit,
     sidePanel: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            canvas(Modifier.fillMaxSize())
+    val splitPaneState = rememberSplitPaneState(initialPositionPercentage = 0.72f)
+    HorizontalSplitPane(
+        modifier = modifier.fillMaxSize(),
+        splitPaneState = splitPaneState,
+    ) {
+        first(minSize = 240.dp) {
+            Box(Modifier.fillMaxSize()) {
+                canvas(Modifier.fillMaxSize())
+            }
         }
-        Box(Modifier.width(360.dp).fillMaxHeight()) {
-            sidePanel()
+        second(minSize = 320.dp) {
+            Box(Modifier.fillMaxSize()) {
+                sidePanel()
+            }
+        }
+        splitter {
+            visiblePart {
+                Box(
+                    Modifier.width(1.dp).fillMaxHeight()
+                        .background(MaterialTheme.colors.onSurface.copy(alpha = 0.2f)),
+                )
+            }
+            handle {
+                Box(
+                    Modifier.markAsHandle().width(8.dp).fillMaxHeight()
+                        .background(MaterialTheme.colors.onSurface.copy(alpha = 0.12f)),
+                )
+            }
         }
     }
 }

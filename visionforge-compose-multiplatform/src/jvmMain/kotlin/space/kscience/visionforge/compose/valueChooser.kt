@@ -68,6 +68,7 @@ public fun BooleanValueChooser(
             innerValue = !innerValue
             onValueChange(innerValue.asValue())
         },
+        modifier = Modifier.fillMaxWidth(),
         colors = if (innerValue) ButtonDefaults.buttonColors(Color.Green) else ButtonDefaults.buttonColors(Color.Gray)
     ) {
         if (innerValue) {
@@ -125,6 +126,7 @@ public fun ComboValueChooser(
             onValueChange = {},
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.fillMaxWidth(),
         )
 
         ExposedDropdownMenu(
@@ -279,6 +281,7 @@ public fun MultiSelectChooser(
             state = textFieldState,
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.fillMaxWidth(),
         )
 
         ExposedDropdownMenu(

@@ -27,6 +27,7 @@ compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", v
 compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose" }
 compose-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose" }
 compose-material = { module = "org.jetbrains.compose.material:material", version.ref = "compose" }
+compose-splitpane = { module = "org.jetbrains.compose.components:components-splitpane-desktop", version.ref = "compose" }
 
 compose-materialIconsExtended = "org.jetbrains.compose.material:material-icons-extended:1.7.3"
 

@@ -29,6 +29,22 @@ class VisionExplorerTest {
         assertNull(resolveVisibleVision(root, "nested.missing".parseAsName()))
     }
 
+    @Test
+    fun nameCrumbsContainEverySelectableAncestor() {
+        val selected = "parent.child.leaf".parseAsName()
+
+        assertEquals(
+            listOf(
+                "Scene" to Name.EMPTY,
+                "parent" to "parent".parseAsName(),
+                "child" to "parent.child".parseAsName(),
+                "leaf" to selected,
+            ),
+            visionNameCrumbs(selected),
+        )
+        assertEquals(listOf("Scene" to Name.EMPTY), visionNameCrumbs(Name.EMPTY))
+    }
+
     // LLM generated code: verify selection lookup follows child replacement and removal.
     @Test
     fun selectionLookupTracksGroupChanges() {

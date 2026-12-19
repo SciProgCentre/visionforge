@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -54,10 +55,13 @@ internal fun buildPropertyEditorEntries(
     expandedPaths: Map<Name, Boolean> = emptyMap(),
 ): List<PropertyEditorEntry> = buildList {
     fun keys(name: Name): Set<NameToken> = buildSet {
-        rootDescriptor?.get(name)?.nodes?.filterNot { (key, value) ->
+        val descriptorNodes = rootDescriptor?.get(name)?.nodes.orEmpty()
+        descriptorNodes.filterNot { (key, value) ->
             key.startsWith("@") || value.hidden
-        }?.keys?.forEach { add(NameToken(it)) }
-        rootMeta[name]?.items?.keys?.filterNot { it.body.startsWith("@") }?.let(::addAll)
+        }.keys.forEach { add(NameToken(it)) }
+        rootMeta[name]?.items?.keys?.filterNot { token ->
+            token.body.startsWith("@") || descriptorNodes[token.body]?.hidden == true
+        }?.let(::addAll)
     }
 
     fun collect(name: Name, depth: Int) {
@@ -72,7 +76,7 @@ internal fun buildPropertyEditorEntries(
     collect(rootName, 0)
 }
 
-// LLM generated code: render flattened property rows so very deep metadata does not recurse through Compose.
+// LLM generated code: render flattened property rows with aligned labels and controls for deeply nested metadata.
 @Composable
 public fun PropertyEditor(
     rootMeta: MutableMeta,
@@ -108,35 +112,41 @@ public fun PropertyEditor(
             val descriptor = rootDescriptor?.get(entry.name)
             val token = entry.name.lastOrNull()?.toString() ?: "Properties"
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = (entry.depth * 20).dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (entry.hasChildren) {
-                    TextButton(
-                        onClick = { expandedPaths = expandedPaths + (entry.name to !entry.expanded) },
-                        modifier = Modifier.width(40.dp),
-                    ) {
-                        if (entry.expanded) {
-                            Icon(Icons.Filled.ExpandLess, "collapse")
-                        } else {
-                            Icon(Icons.Filled.ExpandMore, "expand")
+                Row(
+                    modifier = Modifier.weight(1f).padding(start = (entry.depth * 20).dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (entry.hasChildren) {
+                        TextButton(
+                            onClick = { expandedPaths = expandedPaths + (entry.name to !entry.expanded) },
+                            modifier = Modifier.width(40.dp),
+                        ) {
+                            if (entry.expanded) {
+                                Icon(Icons.Filled.ExpandLess, "collapse")
+                            } else {
+                                Icon(Icons.Filled.ExpandMore, "expand")
+                            }
                         }
+                    } else {
+                        Spacer(Modifier.width(40.dp))
                     }
-                } else {
-                    Spacer(Modifier.width(40.dp))
+                    Text(
+                        token,
+                        color = when (entry.state) {
+                            is EditorPropertyState.Default, EditorPropertyState.Undefined -> Color.Gray
+                            else -> Color.Unspecified
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
+                    )
                 }
-                Text(
-                    token,
-                    color = when (entry.state) {
-                        is EditorPropertyState.Default, EditorPropertyState.Undefined -> Color.Gray
-                        else -> Color.Unspecified
-                    },
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-                Spacer(modifier = Modifier.weight(1f))
 
                 if (!entry.name.isEmpty() && descriptor?.valueRestriction != ValueRestriction.ABSENT) {
-                    Box(modifier = Modifier.padding(1.dp, 5.dp).width(160.dp)) {
+                    Box(modifier = Modifier.width(160.dp).padding(horizontal = 1.dp, vertical = 5.dp)) {
                         ValueChooser(descriptor, entry.state, rootMeta.getValue(entry.name)) {
                             rootMeta.setValue(entry.name, it)
                             refreshVersion++
@@ -150,7 +160,7 @@ public fun PropertyEditor(
                             refreshVersion++
                         },
                         enabled = entry.state == EditorPropertyState.Defined,
-                        modifier = Modifier.align(Alignment.CenterVertically).width(50.dp),
+                        modifier = Modifier.align(Alignment.CenterVertically).width(40.dp),
                     ) {
                         if (entry.state == EditorPropertyState.Defined) {
                             Icon(Icons.Filled.Clear, "Reset")
