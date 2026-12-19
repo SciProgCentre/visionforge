@@ -4,6 +4,7 @@ import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.*
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.lwjgl.opengl.awt.GLData
+import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.solid.Solid
 import java.awt.EventQueue
 import java.awt.event.*
@@ -43,6 +44,10 @@ internal class LwjglSolidCanvas(
     private var vertexCount = 0
     private var transparentDrawItems: List<TransparentDrawItem> = emptyList()
     private var opaqueTriangleBatches: List<OpaqueTriangleDrawBatch> = emptyList()
+    @Volatile
+    private var pickTriangles: List<PickTriangle> = emptyList()
+    @Volatile
+    private var pickLineSegments: List<PickLineSegment> = emptyList()
     private var lineBatches: List<LineDrawBatch> = emptyList()
     private var opaqueLineVertexCount = 0
     private val lineWidthRange = BufferUtils.createFloatBuffer(2)
@@ -52,6 +57,12 @@ internal class LwjglSolidCanvas(
     private var disposed = false
     private var previousMouseX = 0
     private var previousMouseY = 0
+    private var pressedMouseX = 0
+    private var pressedMouseY = 0
+    private var leftMousePressed = false
+    private var leftMouseDragged = false
+    @Volatile
+    internal var onVisionSelect: ((Name?) -> Unit)? = null
 
     init {
         addComponentListener(object : ComponentAdapter() {
@@ -63,10 +74,32 @@ internal class LwjglSolidCanvas(
             override fun mousePressed(event: MouseEvent) {
                 previousMouseX = event.x
                 previousMouseY = event.y
+                if (event.button == MouseEvent.BUTTON1) {
+                    pressedMouseX = event.x
+                    pressedMouseY = event.y
+                    leftMousePressed = true
+                    leftMouseDragged = false
+                }
+            }
+
+            override fun mouseReleased(event: MouseEvent) {
+                if (event.button == MouseEvent.BUTTON1 && leftMousePressed) {
+                    leftMousePressed = false
+                    if (!leftMouseDragged && event.x in 0 until width && event.y in 0 until height) {
+                        selectAt(event.x, event.y)
+                    }
+                }
             }
         })
         addMouseMotionListener(object : MouseAdapter() {
             override fun mouseDragged(event: MouseEvent) {
+                val pressDeltaX = (event.x - pressedMouseX).toFloat()
+                val pressDeltaY = (event.y - pressedMouseY).toFloat()
+                if (leftMousePressed &&
+                    pressDeltaX * pressDeltaX + pressDeltaY * pressDeltaY > CLICK_DRAG_THRESHOLD * CLICK_DRAG_THRESHOLD
+                ) {
+                    leftMouseDragged = true
+                }
                 val deltaX = (event.x - previousMouseX).toFloat()
                 val deltaY = (event.y - previousMouseY).toFloat()
                 previousMouseX = event.x
@@ -300,6 +333,24 @@ internal class LwjglSolidCanvas(
         uploadMesh(geometry.transparentLines, transparentLineVertexArray, transparentLineVertexBuffer)
         lineBatches = geometry.opaqueLineBatches
         transparentDrawItems = geometry.transparentItems
+        pickTriangles = geometry.pickTriangles
+        pickLineSegments = geometry.pickLineSegments
+    }
+
+    private fun selectAt(screenX: Int, screenY: Int) {
+        val ray = camera.pickingRay(screenX, screenY, width, height, framebufferWidth, framebufferHeight)
+        val hit = ray?.let {
+            pickScene(
+                ray = it,
+                triangles = pickTriangles,
+                lineSegments = pickLineSegments,
+                nearClip = camera.pickingNearClip,
+                farClip = camera.pickingFarClip,
+                lineWorldUnitsPerPixel = camera.lineWorldUnitsPerPixel(height),
+                framebufferPixelsPerComponentPixel = framebufferHeight.toFloat() / height.coerceAtLeast(1),
+            )
+        }
+        onVisionSelect?.invoke(hit?.selectedName)
     }
 
     private fun uploadMesh(vertices: List<Float>, array: IntArray, buffer: IntArray): Int {
@@ -424,6 +475,7 @@ internal class LwjglSolidCanvas(
     }
 
     private companion object {
+        const val CLICK_DRAG_THRESHOLD = 4
         const val ALIASED_LINE_WIDTH_RANGE: Int = 0x846E
     }
 }

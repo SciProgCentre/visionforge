@@ -1,6 +1,8 @@
 package space.kscience.visionforge.lwjgl
 
 import space.kscience.dataforge.meta.asValue
+import space.kscience.dataforge.names.Name
+import space.kscience.dataforge.names.parseAsName
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.solid.*
 import kotlin.test.Test
@@ -125,5 +127,28 @@ class SceneGeometryTest {
             listOf(OpaqueTriangleDrawBatch(0, 36, true)),
             builder.build(solid, LwjglLayerSelection.DEFAULT).opaqueTriangleBatches,
         )
+    }
+
+    @Test
+    fun pickingPathsUseNearestNamedAncestorAndRespectVisibilityAndLayers() {
+        val scene = SolidGroup().apply {
+            this["parent"] = SolidGroup().apply {
+                this["@internal"] = SolidGroup().apply { this["hiddenChild"] = Box(1f, 1f, 1f) }
+                this["visibleChild"] = Box(1f, 1f, 1f)
+                this["invisibleChild"] = Box(1f, 1f, 1f).apply {
+                    properties.setValue(Name.of("visible"), false.asValue())
+                }
+                this["excludedChild"] = Box(1f, 1f, 1f).apply { layer = 5 }
+            }
+        }
+
+        val geometry = SceneGeometryBuilder(RgbColor.BLUE, 1f, 10f)
+            .build(scene, LwjglLayerSelection.from(listOf(0)))
+
+        assertEquals(
+            mapOf("parent".parseAsName() to 12, "parent.visibleChild".parseAsName() to 12),
+            geometry.pickTriangles.groupingBy { it.selectedName }.eachCount(),
+        )
+        assertEquals(2, geometry.opaqueTriangleBatches.size)
     }
 }

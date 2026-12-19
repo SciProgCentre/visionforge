@@ -38,6 +38,25 @@ class OrbitCameraTest {
     }
 
     @Test
+    fun pickingRayUsesScreenCoordinatesAndCameraClipPlanes() {
+        val camera = OrbitCamera(LwjglCameraOptions(yawRadians = 0f, pitchRadians = 0f, distance = 10f))
+        val center = camera.pickingRay(400, 300, 800, 600)!!
+        val upperRight = camera.pickingRay(600, 150, 800, 600)!!
+
+        assertEquals(0f, center.direction.x, 0.0001f)
+        assertEquals(0f, center.direction.y, 0.0001f)
+        assertEquals(-1f, center.direction.z, 0.0001f)
+        assertTrue(upperRight.direction.x > 0f)
+        assertTrue(upperRight.direction.y > 0f)
+        assertTrue(camera.pickingNearClip <= 1f && camera.pickingFarClip >= 1f)
+        assertNull(camera.pickingRay(0, 0, 0, 600))
+
+        val clipped = OrbitCamera(LwjglCameraOptions(nearClip = 0.5f, farClip = 20f))
+        assertEquals(0.5f, clipped.pickingNearClip)
+        assertEquals(20f, clipped.pickingFarClip)
+    }
+
+    @Test
     fun zoomClampsToConfiguredDistanceBounds() {
         val camera = OrbitCamera(minDistance = 1f, maxDistance = 10f)
 

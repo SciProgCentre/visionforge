@@ -29,7 +29,7 @@ public fun LwjglSolidView(
         VisionCanvasWithSidebar(
             modifier = modifier,
             canvas = { canvasModifier ->
-                LwjglSolidCanvasView(solid, canvasModifier, options, sceneRevision)
+                LwjglSolidCanvasView(solid, canvasModifier, options, sceneRevision) { selectedName = it }
             },
             sidePanel = {
                 VisionSidePanel(
@@ -58,12 +58,14 @@ private fun LwjglSolidCanvasView(
     modifier: Modifier,
     options: Canvas3DOptions,
     sceneRevision: Long,
+    onVisionSelect: (Name?) -> Unit = {},
 ) {
     val cameraOptions = LwjglCameraOptions.from(options)
     val backgroundColor = RgbColor.fromRgb(options.backgroundColor)
     val canvas = remember(solid, cameraOptions, backgroundColor, sceneRevision) {
         LwjglSolidCanvas(solid, cameraOptions, backgroundColor, LwjglLayerSelection.from(options.layers))
     }
+    canvas.onVisionSelect = onVisionSelect
     val scope = rememberCoroutineScope()
 
     DisposableEffect(canvas, solid) {

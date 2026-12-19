@@ -85,6 +85,7 @@ public class Canvas3DOptions : Scheme() {
         override val descriptor: MetaDescriptor by lazy {
             MetaDescriptor {
                 value(Canvas3DOptions::backgroundColor) {
+                    hide()
                     widgetType = "color"
                     default(Colors.skyblue)
                 }

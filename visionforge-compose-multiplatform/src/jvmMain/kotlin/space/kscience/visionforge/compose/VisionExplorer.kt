@@ -52,6 +52,18 @@ public fun resolveVisibleVision(root: Vision, path: Name): Vision? {
 public fun resolveSelectedVision(root: Vision, selectedName: Name?): Vision? =
     selectedName?.let { resolveVisibleVision(root, it) }
 
+internal fun visionTreeAncestorPaths(root: Vision, selectedName: Name?): List<Pair<Vision, Name>> = buildList {
+    var current = root
+    var path = Name.EMPTY
+    for (token in selectedName?.tokens.orEmpty()) {
+        if (token.body.startsWith("@")) break
+        val child = (current as? VisionGroup<*>)?.getVision(token) ?: break
+        add(current to path)
+        current = child
+        path += token
+    }
+}
+
 // LLM generated code: build selectable root-to-leaf name crumbs for the vision property inspector.
 internal fun visionNameCrumbs(path: Name): List<Pair<String, Name>> = buildList {
     add("Scene" to Name.EMPTY)
@@ -170,8 +182,12 @@ public fun VisionTree(
     onSelect: (Name) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    rememberCompositionRevision(root)
+    val compositionRevision = rememberCompositionRevision(root)
     val expandedNodes = remember(root) { mutableStateOf<Set<VisionTreeNodeKey>>(emptySet()) }
+    LaunchedEffect(root, selectedName, compositionRevision) {
+        expandedNodes.value = expandedNodes.value + visionTreeAncestorPaths(root, selectedName)
+            .map { (vision, path) -> VisionTreeNodeKey(vision, path) }
+    }
     VisionTreeContent(root, selectedName, onSelect, expandedNodes, modifier)
 }
 
@@ -243,6 +259,10 @@ public fun VisionSidePanel(
         if (selectedName != null && resolveSelectedVision(root, selectedName) == null) onSelect(null)
     }
     val expandedNodes = remember(root) { mutableStateOf<Set<VisionTreeNodeKey>>(emptySet()) }
+    LaunchedEffect(root, selectedName, revision) {
+        expandedNodes.value = expandedNodes.value + visionTreeAncestorPaths(root, selectedName)
+            .map { (vision, path) -> VisionTreeNodeKey(vision, path) }
+    }
     val treePropertySplitState = rememberSplitPaneState(initialPositionPercentage = 0.45f)
     Column(modifier.fillMaxSize()) {
         var showingSceneProperties by remember(root) { mutableStateOf(false) }

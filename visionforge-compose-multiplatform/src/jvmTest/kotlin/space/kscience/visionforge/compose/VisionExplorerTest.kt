@@ -45,6 +45,23 @@ class VisionExplorerTest {
         assertEquals(listOf("Scene" to Name.EMPTY), visionNameCrumbs(Name.EMPTY))
     }
 
+    @Test
+    fun selectedTreePathExpandsOnlyItsVisibleAncestors() {
+        val root = SimpleVisionGroup()
+        val parent = SimpleVisionGroup()
+        val child = SimpleVisionGroup()
+        root.setVision(NameToken.parse("parent"), parent)
+        parent.setVision(NameToken.parse("child"), child)
+        parent.setVision(NameToken.parse("@internal"), SimpleVisionGroup())
+
+        assertEquals(
+            listOf(root to Name.EMPTY, parent to "parent".parseAsName()),
+            visionTreeAncestorPaths(root, "parent.child".parseAsName()),
+        )
+        assertEquals(emptyList(), visionTreeAncestorPaths(root, null))
+        assertEquals(emptyList(), visionTreeAncestorPaths(root, "@internal".parseAsName()))
+    }
+
     // LLM generated code: verify selection lookup follows child replacement and removal.
     @Test
     fun selectionLookupTracksGroupChanges() {

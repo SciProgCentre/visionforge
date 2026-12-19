@@ -2,6 +2,7 @@ package space.kscience.visionforge.lwjgl
 
 import space.kscience.dataforge.meta.number
 import space.kscience.dataforge.names.Name
+import space.kscience.dataforge.names.plus
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.solid.*
 import java.util.logging.Logger
@@ -18,6 +19,8 @@ internal data class SceneGeometry(
     val transparentLines: List<Float>,
     val transparentItems: List<TransparentDrawItem>,
     val opaqueLineBatches: List<LineDrawBatch>,
+    val pickTriangles: List<PickTriangle>,
+    val pickLineSegments: List<PickLineSegment>,
 )
 
 internal class SceneGeometryBuilder(
@@ -32,6 +35,8 @@ internal class SceneGeometryBuilder(
     private val opaqueLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
     private val transparentLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
     private val transparentItems = ArrayList<TransparentDrawItem>()
+    private val pickTriangles = ArrayList<PickTriangle>()
+    private val pickLineSegments = ArrayList<PickLineSegment>()
 
     fun build(solid: Solid, selectedLayers: LwjglLayerSelection): SceneGeometry {
         meshCache.clear()
@@ -41,8 +46,10 @@ internal class SceneGeometryBuilder(
         opaqueLinesByWidth.clear()
         transparentLinesByWidth.clear()
         transparentItems.clear()
+        pickTriangles.clear()
+        pickLineSegments.clear()
 
-        visit(solid, "root", emptyList(), true, selectedLayers)
+        visit(solid, Name.EMPTY, emptyList(), true, false, selectedLayers)
         val [opaqueLines, opaqueLineBatches] = flattenLines(opaqueLinesByWidth)
         val [transparentLines, _] = flattenLines(transparentLinesByWidth, transparent = true)
         return SceneGeometry(
@@ -53,14 +60,17 @@ internal class SceneGeometryBuilder(
             transparentLines = transparentLines,
             transparentItems = transparentItems,
             opaqueLineBatches = opaqueLineBatches,
+            pickTriangles = pickTriangles.toList(),
+            pickLineSegments = pickLineSegments.toList(),
         )
     }
 
     private fun visit(
         node: Solid,
-        path: String,
+        path: Name,
         parentTransforms: List<SolidTransform>,
         parentVisible: Boolean,
+        underHiddenNode: Boolean,
         selectedLayers: LwjglLayerSelection,
     ) {
         val source = try {
@@ -83,7 +93,9 @@ internal class SceneGeometryBuilder(
         val opacity = node.resolveMaterialOpacity()
         when {
             node is SolidContainer && source is SolidContainer -> node.visions.forEach { (name, child) ->
-                visit(child, "$path/$name", transforms, true, selectedLayers)
+                val hidden = underHiddenNode || name.body.startsWith("@")
+                val childPath = if (hidden) path else path + name
+                visit(child, childPath, transforms, true, hidden, selectedLayers)
             }
             source is LightSource -> if (source !== node) {
                 logger.warning("Referenced light ${source::class.simpleName} at $path is not rendered as a light")
@@ -97,6 +109,7 @@ internal class SceneGeometryBuilder(
                         appendTriangleMesh(
                             meshCache.getOrBuild(source) { it.toRenderableTriangleMesh() },
                             transforms,
+                            path,
                             color,
                             opacity,
                             node.resolveMaterialWireframe(),
@@ -114,9 +127,16 @@ internal class SceneGeometryBuilder(
                 val output = (if (opacity < 1f) transparentLinesByWidth else opaqueLinesByWidth)
                     .getOrPut(width) { ArrayList() }
                 mesh.vertices.indices.step(3).forEach { index ->
-                    output.addVertex(transforms.transform(Float32Vector3D(
+                    val point = transforms.transform(Float32Vector3D(
                         mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2],
-                    )), color, opacity)
+                    ))
+                    output.addVertex(point, color, opacity)
+                    if (index % 6 == 0 && index + 5 < mesh.vertices.size) {
+                        val second = transforms.transform(Float32Vector3D(
+                            mesh.vertices[index + 3], mesh.vertices[index + 4], mesh.vertices[index + 5],
+                        ))
+                        pickLineSegments.add(PickLineSegment(path, point, second, width))
+                    }
                 }
             }
             else -> logger.warning("Unsupported solid ${source::class.simpleName} at $path")
@@ -126,6 +146,7 @@ internal class SceneGeometryBuilder(
     private fun appendTriangleMesh(
         mesh: TriangleMesh,
         transforms: List<SolidTransform>,
+        selectedName: Name,
         color: RgbColor,
         opacity: Float,
         wireframe: Boolean,
@@ -135,16 +156,25 @@ internal class SceneGeometryBuilder(
         var centerX = 0f
         var centerY = 0f
         var centerZ = 0f
+        val transformedVertices = ArrayList<Float32Vector3D>(mesh.vertices.size / 3)
         for (index in mesh.vertices.indices step 3) {
             val point = transforms.transform(
                 Float32Vector3D(mesh.vertices[index], mesh.vertices[index + 1], mesh.vertices[index + 2]),
             )
+            transformedVertices.add(point)
             output.addVertex(point, color, opacity)
             centerX += point.x
             centerY += point.y
             centerZ += point.z
         }
         val count = mesh.vertices.size / 3
+        transformedVertices.indices.step(3).forEach { index ->
+            if (index + 2 < transformedVertices.size) {
+                pickTriangles.add(
+                    PickTriangle(selectedName, transformedVertices[index], transformedVertices[index + 1], transformedVertices[index + 2]),
+                )
+            }
+        }
         if (count > 0) {
             if (opacity < 1f) {
                 transparentItems.add(

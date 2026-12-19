@@ -1,5 +1,6 @@
 package space.kscience.visionforge.lwjgl
 
+import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import kotlin.math.*
 
 // LLM generated code: reusable perspective orbit-camera math for the LWJGL solid preview.
@@ -61,6 +62,47 @@ internal class OrbitCamera(
         val eyeZ = targetZ + basis.offsetZ
         return (x - eyeX) * basis.forwardX + (y - eyeY) * basis.forwardY + (z - eyeZ) * basis.forwardZ
     }
+
+    fun pickingRay(
+        screenX: Int,
+        screenY: Int,
+        viewportWidth: Int,
+        viewportHeight: Int,
+        projectionWidth: Int = viewportWidth,
+        projectionHeight: Int = viewportHeight,
+    ): PickingRay? {
+        if (viewportWidth <= 0 || viewportHeight <= 0) return null
+        val basis = basis()
+        val eyeX = targetX + basis.offsetX
+        val eyeY = targetY + basis.offsetY
+        val eyeZ = targetZ + basis.offsetZ
+        val normalizedX = 2f * screenX / viewportWidth - 1f
+        val normalizedY = 1f - 2f * screenY / viewportHeight
+        val aspect = if (projectionWidth > 0 && projectionHeight > 0) {
+            projectionWidth.toFloat() / projectionHeight
+        } else {
+            viewportWidth.toFloat() / viewportHeight
+        }
+        val tanHalfFov = tan(fieldOfView / 2f)
+        val directionX = basis.forwardX + basis.rightX * normalizedX * aspect * tanHalfFov +
+            basis.upX * normalizedY * tanHalfFov
+        val directionY = basis.forwardY + basis.rightY * normalizedX * aspect * tanHalfFov +
+            basis.upY * normalizedY * tanHalfFov
+        val directionZ = basis.forwardZ + basis.rightZ * normalizedX * aspect * tanHalfFov +
+            basis.upZ * normalizedY * tanHalfFov
+        val length = sqrt(directionX * directionX + directionY * directionY + directionZ * directionZ)
+        if (!length.isFinite() || length <= 0f) return null
+        return PickingRay(
+            origin = Float32Vector3D(eyeX, eyeY, eyeZ),
+            direction = Float32Vector3D(directionX / length, directionY / length, directionZ / length),
+        )
+    }
+
+    fun lineWorldUnitsPerPixel(viewportHeight: Int): Float =
+        if (viewportHeight > 0) 2f * tan(fieldOfView / 2f) / viewportHeight else 0f
+
+    val pickingNearClip: Float get() = nearClip
+    val pickingFarClip: Float get() = farClip
 
     fun viewProjectionMatrix(viewportWidth: Int, viewportHeight: Int): FloatArray {
         val aspect = if (viewportWidth > 0 && viewportHeight > 0) {
