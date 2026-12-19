@@ -42,6 +42,7 @@ internal class LwjglSolidCanvas(
     private var pointLights: List<PointLightContribution> = emptyList()
     private var vertexCount = 0
     private var transparentDrawItems: List<TransparentDrawItem> = emptyList()
+    private var opaqueTriangleBatches: List<OpaqueTriangleDrawBatch> = emptyList()
     private var lineBatches: List<LineDrawBatch> = emptyList()
     private var opaqueLineVertexCount = 0
     private val lineWidthRange = BufferUtils.createFloatBuffer(2)
@@ -180,10 +181,21 @@ internal class LwjglSolidCanvas(
         GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT or GL11C.GL_DEPTH_BUFFER_BIT)
         GL11C.glDisable(GL11C.GL_BLEND)
         GL11C.glDepthMask(true)
+        GL11C.glPolygonMode(GL11C.GL_FRONT_AND_BACK, GL11C.GL_FILL)
         if (vertexCount > 0 && shaderProgram[0] != 0) {
             bindProgram(shaderProgram[0], vertexArray[0], width, height)
-            GL11C.glDrawArrays(GL11C.GL_TRIANGLES, 0, vertexCount)
-            unbindProgram()
+            try {
+                opaqueTriangleBatches.forEach { batch ->
+                    GL11C.glPolygonMode(
+                        GL11C.GL_FRONT_AND_BACK,
+                        if (batch.wireframe) GL11C.GL_LINE else GL11C.GL_FILL,
+                    )
+                    GL11C.glDrawArrays(GL11C.GL_TRIANGLES, batch.first, batch.count)
+                }
+            } finally {
+                GL11C.glPolygonMode(GL11C.GL_FRONT_AND_BACK, GL11C.GL_FILL)
+                unbindProgram()
+            }
         }
         if (opaqueLineVertexCount > 0 && lineShaderProgram[0] != 0) {
             bindProgram(lineShaderProgram[0], lineVertexArray[0], width, height)
@@ -197,21 +209,35 @@ internal class LwjglSolidCanvas(
             GL11C.glEnable(GL11C.GL_BLEND)
             GL11C.glBlendFunc(GL11C.GL_SRC_ALPHA, GL11C.GL_ONE_MINUS_SRC_ALPHA)
             GL11C.glDepthMask(false)
-            transparentDrawItems.backToFront { item ->
-                camera.depth(item.centerX, item.centerY, item.centerZ)
-            }.forEach { item ->
-                val [program, array] = when (item.primitive) {
-                    TransparentPrimitive.TRIANGLES -> shaderProgram[0] to transparentVertexArray[0]
-                    TransparentPrimitive.LINES -> lineShaderProgram[0] to transparentLineVertexArray[0]
+            try {
+                transparentDrawItems.backToFront { item ->
+                    camera.depth(item.centerX, item.centerY, item.centerZ)
+                }.forEach { item ->
+                    val [program, array] = when (item.primitive) {
+                        TransparentPrimitive.TRIANGLES -> shaderProgram[0] to transparentVertexArray[0]
+                        TransparentPrimitive.LINES -> lineShaderProgram[0] to transparentLineVertexArray[0]
+                    }
+                    val polygonMode = if (item.primitive == TransparentPrimitive.TRIANGLES && item.wireframe) {
+                        GL11C.GL_LINE
+                    } else {
+                        GL11C.GL_FILL
+                    }
+                    GL11C.glPolygonMode(GL11C.GL_FRONT_AND_BACK, polygonMode)
+                    bindProgram(program, array, width, height)
+                    if (item.primitive == TransparentPrimitive.LINES) GL11C.glLineWidth(item.width)
+                    val mode = if (item.primitive == TransparentPrimitive.TRIANGLES) {
+                        GL11C.GL_TRIANGLES
+                    } else {
+                        GL11C.GL_LINES
+                    }
+                    GL11C.glDrawArrays(mode, item.first, item.count)
+                    unbindProgram()
                 }
-                bindProgram(program, array, width, height)
-                if (item.primitive == TransparentPrimitive.LINES) GL11C.glLineWidth(item.width)
-                val mode = if (item.primitive == TransparentPrimitive.TRIANGLES) GL11C.GL_TRIANGLES else GL11C.GL_LINES
-                GL11C.glDrawArrays(mode, item.first, item.count)
-                unbindProgram()
+            } finally {
+                GL11C.glPolygonMode(GL11C.GL_FRONT_AND_BACK, GL11C.GL_FILL)
+                GL11C.glDepthMask(true)
+                GL11C.glDisable(GL11C.GL_BLEND)
             }
-            GL11C.glDepthMask(true)
-            GL11C.glDisable(GL11C.GL_BLEND)
         }
         swapBuffers()
     }
@@ -268,6 +294,7 @@ internal class LwjglSolidCanvas(
             lineWidthRange.get(1),
         ).build(solid, selectedLayers)
         vertexCount = uploadMesh(geometry.opaqueTriangles, vertexArray, vertexBuffer)
+        opaqueTriangleBatches = geometry.opaqueTriangleBatches
         uploadMesh(geometry.transparentTriangles, transparentVertexArray, transparentVertexBuffer)
         opaqueLineVertexCount = uploadMesh(geometry.opaqueLines, lineVertexArray, lineVertexBuffer)
         uploadMesh(geometry.transparentLines, transparentLineVertexArray, transparentLineVertexBuffer)

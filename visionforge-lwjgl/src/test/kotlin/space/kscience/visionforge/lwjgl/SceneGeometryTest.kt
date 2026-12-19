@@ -1,12 +1,13 @@
 package space.kscience.visionforge.lwjgl
 
+import space.kscience.dataforge.meta.asValue
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.solid.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: verify CPU-side scene assembly, transform propagation, layer filtering, and line batches.
+// LLM generated code: verify CPU-side scene assembly, transforms, layer filtering, line batches, and wireframe modes.
 class SceneGeometryTest {
     @Test
     fun transformsNestedOpaqueAndTransparentTriangles() {
@@ -81,6 +82,48 @@ class SceneGeometryTest {
                 TransparentDrawItem(2, 2, TransparentPrimitive.LINES, 9f, 0f, 0f, 5f),
             ),
             geometry.transparentItems,
+        )
+    }
+
+    @Test
+    fun wireframeIsInheritedAndCanBeOverriddenForOpaqueAndTransparentMeshes() {
+        val filledOpaque = Box(1f, 1f, 1f).apply {
+            properties.setValue(SolidMaterial.MATERIAL_WIREFRAME_KEY, false.asValue())
+        }
+        val scene = SolidGroup().apply {
+            material { wireframe = true }
+            this["wireOpaque"] = Box(1f, 1f, 1f)
+            this["filledOpaque"] = filledOpaque
+            this["wireTransparent"] = Box(1f, 1f, 1f).apply { opacity = 0.5f }
+            this["filledTransparent"] = Box(1f, 1f, 1f).apply {
+                opacity = 0.5f
+                properties.setValue(SolidMaterial.MATERIAL_WIREFRAME_KEY, false.asValue())
+            }
+        }
+
+        val geometry = SceneGeometryBuilder(RgbColor.BLUE, 1f, 10f).build(scene, LwjglLayerSelection.DEFAULT)
+
+        assertEquals(
+            listOf(OpaqueTriangleDrawBatch(0, 36, true), OpaqueTriangleDrawBatch(36, 36, false)),
+            geometry.opaqueTriangleBatches,
+        )
+        assertEquals(listOf(true, false), geometry.transparentItems.map { it.wireframe })
+    }
+
+    @Test
+    fun wireframeDefaultsToFilledAndRebuildsAfterMaterialChanges() {
+        val solid = Box(1f, 1f, 1f)
+        val builder = SceneGeometryBuilder(RgbColor.BLUE, 1f, 10f)
+
+        assertEquals(
+            listOf(OpaqueTriangleDrawBatch(0, 36, false)),
+            builder.build(solid, LwjglLayerSelection.DEFAULT).opaqueTriangleBatches,
+        )
+
+        solid.material { wireframe = true }
+        assertEquals(
+            listOf(OpaqueTriangleDrawBatch(0, 36, true)),
+            builder.build(solid, LwjglLayerSelection.DEFAULT).opaqueTriangleBatches,
         )
     }
 }

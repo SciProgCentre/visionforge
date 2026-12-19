@@ -8,9 +8,11 @@ import java.util.logging.Logger
 
 // LLM generated code: isolate CPU-side scene traversal and geometry batching from the OpenGL canvas.
 internal data class LineDrawBatch(val width: Float, val first: Int, val count: Int)
+internal data class OpaqueTriangleDrawBatch(val first: Int, val count: Int, val wireframe: Boolean)
 
 internal data class SceneGeometry(
     val opaqueTriangles: List<Float>,
+    val opaqueTriangleBatches: List<OpaqueTriangleDrawBatch>,
     val transparentTriangles: List<Float>,
     val opaqueLines: List<Float>,
     val transparentLines: List<Float>,
@@ -25,6 +27,7 @@ internal class SceneGeometryBuilder(
 ) {
     private val meshCache = TriangleMeshCache()
     private val opaqueTriangles = ArrayList<Float>()
+    private val opaqueTriangleBatches = ArrayList<OpaqueTriangleDrawBatch>()
     private val transparentTriangles = ArrayList<Float>()
     private val opaqueLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
     private val transparentLinesByWidth = LinkedHashMap<Float, MutableList<Float>>()
@@ -33,6 +36,7 @@ internal class SceneGeometryBuilder(
     fun build(solid: Solid, selectedLayers: LwjglLayerSelection): SceneGeometry {
         meshCache.clear()
         opaqueTriangles.clear()
+        opaqueTriangleBatches.clear()
         transparentTriangles.clear()
         opaqueLinesByWidth.clear()
         transparentLinesByWidth.clear()
@@ -43,6 +47,7 @@ internal class SceneGeometryBuilder(
         val [transparentLines, _] = flattenLines(transparentLinesByWidth, transparent = true)
         return SceneGeometry(
             opaqueTriangles = opaqueTriangles,
+            opaqueTriangleBatches = opaqueTriangleBatches,
             transparentTriangles = transparentTriangles,
             opaqueLines = opaqueLines,
             transparentLines = transparentLines,
@@ -94,6 +99,7 @@ internal class SceneGeometryBuilder(
                             transforms,
                             color,
                             opacity,
+                            node.resolveMaterialWireframe(),
                         )
                     } catch (exception: Exception) {
                         logger.warning("Could not build ${source::class.simpleName} at $path: ${exception.message}")
@@ -122,6 +128,7 @@ internal class SceneGeometryBuilder(
         transforms: List<SolidTransform>,
         color: RgbColor,
         opacity: Float,
+        wireframe: Boolean,
     ) {
         val output = if (opacity < 1f) transparentTriangles else opaqueTriangles
         val first = output.size / VERTEX_COMPONENTS
@@ -138,17 +145,22 @@ internal class SceneGeometryBuilder(
             centerZ += point.z
         }
         val count = mesh.vertices.size / 3
-        if (opacity < 1f && count > 0) {
-            transparentItems.add(
-                TransparentDrawItem(
-                    first = first,
-                    count = count,
-                    primitive = TransparentPrimitive.TRIANGLES,
-                    centerX = centerX / count,
-                    centerY = centerY / count,
-                    centerZ = centerZ / count,
-                ),
-            )
+        if (count > 0) {
+            if (opacity < 1f) {
+                transparentItems.add(
+                    TransparentDrawItem(
+                        first = first,
+                        count = count,
+                        primitive = TransparentPrimitive.TRIANGLES,
+                        centerX = centerX / count,
+                        centerY = centerY / count,
+                        centerZ = centerZ / count,
+                        wireframe = wireframe,
+                    ),
+                )
+            } else {
+                opaqueTriangleBatches.add(OpaqueTriangleDrawBatch(first, count, wireframe))
+            }
         }
     }
 
