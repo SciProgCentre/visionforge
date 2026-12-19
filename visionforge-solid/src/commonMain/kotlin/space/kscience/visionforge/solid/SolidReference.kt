@@ -138,7 +138,7 @@ public class SolidReference(
                 prototype.parent?.readProperty(propertyName, inherited, useStyles)?.let { return@withDefault it }
             }
 
-            descriptor.defaultNode[name]
+            descriptor.defaultNode[propertyName]
         }
     }
 
@@ -199,7 +199,7 @@ private class SolidReferenceChild(
                 prototype.parent?.readProperty(propertyName, inherited, useStyles)?.let { return@withDefault it }
             }
 
-            descriptor.defaultNode[name]
+            descriptor.defaultNode[propertyName]
         }
     }
 
