@@ -10,6 +10,23 @@ import kotlin.test.assertEquals
 
 // LLM generated code: verify recursive Vision scene observation, child subscription reconciliation, and cancellation.
 class VisionSceneObserverTest {
+    // LLM generated code: verify material-color and other property events both trigger scene invalidation.
+    @Test
+    fun materialColorChangesTriggerSceneInvalidation() = runBlocking {
+        val solid = SolidGroup()
+        var refreshes = 0
+        val observer = VisionSceneObserver(solid, this) { refreshes++ }
+
+        solid.properties.setValue(SolidMaterial.MATERIAL_COLOR_KEY, "red".asValue())
+        yield()
+        assertEquals(1, refreshes)
+        solid.properties.setValue(Name.of("visible"), false.asValue())
+        yield()
+
+        assertEquals(2, refreshes)
+        observer.close()
+    }
+
     @Test
     fun observesPropertiesAndStopsAfterClose() = runBlocking {
         val solid = SolidGroup()

@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: verify CPU-side scene assembly, transforms, layer filtering, line batches, and wireframe modes.
+// LLM generated code: verify CPU-side scene assembly, transforms, material colors, layer filtering, and wireframe modes.
 class SceneGeometryTest {
     @Test
     fun transformsNestedOpaqueAndTransparentTriangles() {
@@ -127,6 +127,57 @@ class SceneGeometryTest {
             listOf(OpaqueTriangleDrawBatch(0, 36, true)),
             builder.build(solid, LwjglLayerSelection.DEFAULT).opaqueTriangleBatches,
         )
+    }
+
+    // LLM generated code: verify full geometry builds refresh inherited colors while preserving overrides.
+    @Test
+    fun fullBuildRefreshesInheritedAndOverriddenColors() {
+        val scene = SolidGroup().apply {
+            this["inherited"] = Box(1f, 1f, 1f)
+            this["overridden"] = Box(1f, 1f, 1f).apply {
+                properties.setValue(SolidMaterial.MATERIAL_COLOR_KEY, "green".asValue())
+            }
+            this["line"] = PolyLine(listOf(Float32Vector3D(0f, 0f, 0f), Float32Vector3D(1f, 0f, 0f)))
+        }
+        val builder = SceneGeometryBuilder(RgbColor.BLUE, 1f, 10f)
+        val initial = builder.build(scene, LwjglLayerSelection.DEFAULT)
+        val initialTriangleSize = initial.opaqueTriangles.size
+        val initialLineSize = initial.opaqueLines.size
+
+        scene.properties.setValue(SolidMaterial.MATERIAL_COLOR_KEY, "red".asValue())
+        val rebuilt = builder.build(scene, LwjglLayerSelection.DEFAULT)
+
+        assertEquals(initialTriangleSize, rebuilt.opaqueTriangles.size)
+        assertEquals(initialLineSize, rebuilt.opaqueLines.size)
+        assertEquals(
+            listOf(1f, 0f, 0f),
+            rebuilt.opaqueTriangles.subList(3, 6),
+        )
+        assertEquals(listOf(0f, 128f / 255f, 0f), rebuilt.opaqueTriangles.subList(36 * 7 + 3, 36 * 7 + 6))
+        assertEquals(listOf(1f, 0f, 0f), rebuilt.opaqueLines.subList(3, 6))
+    }
+
+    // LLM generated code: verify a new serialized scene build picks up prototype colors for references.
+    @Test
+    fun fullBuildRefreshesReferenceColorsFromPrototype() {
+        val prototype = SolidGroup().apply { this["mesh"] = Box(1f, 1f, 1f) }
+        val scene = SolidGroup().apply {
+            prototypes { set("model", prototype) }
+            ref(Name.parse("model"), "instance")
+        }
+        val builder = SceneGeometryBuilder(RgbColor.BLUE, 1f, 10f)
+        val initialSnapshot = Solids.decodeFromString(Solids.encodeToString(scene))
+        val initial = builder.build(initialSnapshot, LwjglLayerSelection.DEFAULT)
+        assertEquals(
+            listOf(RgbColor.BLUE.red, RgbColor.BLUE.green, RgbColor.BLUE.blue),
+            initial.opaqueTriangles.subList(3, 6),
+        )
+
+        prototype["mesh"]!!.properties.setValue(SolidMaterial.MATERIAL_COLOR_KEY, "red".asValue())
+        val updatedSnapshot = Solids.decodeFromString(Solids.encodeToString(scene))
+        val rebuilt = builder.build(updatedSnapshot, LwjglLayerSelection.DEFAULT)
+
+        assertEquals(listOf(1f, 0f, 0f), rebuilt.opaqueTriangles.subList(3, 6))
     }
 
     @Test

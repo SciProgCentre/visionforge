@@ -10,10 +10,12 @@ import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.Vision
 import space.kscience.visionforge.compose.ComposeVisionRenderer
 import space.kscience.visionforge.solid.Solid
+import space.kscience.visionforge.solid.Solids
 import space.kscience.visionforge.solid.specifications.Canvas3DOptions
 
 // LLM generated code: expose the LWJGL solid view through Compose renderer selection.
 public class LwjglRendererPlugin : AbstractPlugin(), ComposeVisionRenderer {
+    public val solids: Solids by require(Solids)
     override val tag: PluginTag get() = Companion.tag
 
     override fun rateVision(vision: Vision): Int =

@@ -1,13 +1,21 @@
 package space.kscience.visionforge.lwjgl
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.*
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.lwjgl.opengl.awt.GLData
 import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.solid.Solid
+import space.kscience.visionforge.solid.Solids
 import java.awt.EventQueue
 import java.awt.event.*
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
+import java.util.logging.Logger
 
 // LLM generated code: experimental OpenGL preview for opaque and transparent triangle/polyline solids with orbit controls.
 internal class LwjglSolidCanvas(
@@ -36,6 +44,25 @@ internal class LwjglSolidCanvas(
     private val transparentLineVertexArray = intArrayOf(0)
     private val transparentLineVertexBuffer = intArrayOf(0)
     private val camera = OrbitCamera(cameraOptions)
+    private val sceneExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "VisionForge LWJGL scene builder").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+    private val sceneScope = CoroutineScope(SupervisorJob() + sceneExecutor)
+    private val pendingScene = AtomicReference<PendingScene?>(null)
+    private val sceneScheduler = SceneBuildScheduler(
+        scope = sceneScope,
+        build = ::buildScene,
+        onResult = { revision, scene ->
+            if (!disposed) {
+                pendingScene.set(PendingScene(revision, scene))
+                requestRenderAsync()
+            }
+        },
+        onFailure = { revision, exception ->
+            logger.warning("Could not build LWJGL scene: ${exception.message}")
+            notifySceneUpdating(false, revision)
+        },
+    )
     @Volatile
     private var layerSelection = initialLayerSelection
     private val defaultColor = RgbColor.BLUE
@@ -52,7 +79,9 @@ internal class LwjglSolidCanvas(
     private var opaqueLineVertexCount = 0
     private val lineWidthRange = BufferUtils.createFloatBuffer(2)
     @Volatile
-    private var sceneDirty = false
+    private var minLineWidth = 1f
+    @Volatile
+    private var maxLineWidth = 1f
     @Volatile
     private var disposed = false
     private var previousMouseX = 0
@@ -63,6 +92,8 @@ internal class LwjglSolidCanvas(
     private var leftMouseDragged = false
     @Volatile
     internal var onVisionSelect: ((Name?) -> Unit)? = null
+    @Volatile
+    internal var onSceneUpdating: ((Boolean) -> Unit)? = null
 
     init {
         addComponentListener(object : ComponentAdapter() {
@@ -124,7 +155,9 @@ internal class LwjglSolidCanvas(
         createProgram()
         createLineProgram()
         GL11C.glGetFloatv(ALIASED_LINE_WIDTH_RANGE, lineWidthRange)
-        rebuildScene()
+        minLineWidth = lineWidthRange.get(0)
+        maxLineWidth = lineWidthRange.get(1)
+        scheduleSceneBuild()
     }
 
     override fun beforeRender() {
@@ -183,12 +216,8 @@ internal class LwjglSolidCanvas(
 
     internal fun refreshScene() {
         if (disposed) return
-        sceneDirty = true
-        if (EventQueue.isDispatchThread()) {
-            requestRender()
-        } else {
-            EventQueue.invokeLater { if (!disposed) requestRender() }
-        }
+        scheduleSceneBuild()
+        requestRenderAsync()
     }
 
     internal fun updateLayerSelection(selection: LwjglLayerSelection) {
@@ -199,14 +228,15 @@ internal class LwjglSolidCanvas(
 
     internal fun disposeFromCompose() {
         disposed = true
+        sceneScheduler.close()
+        sceneScope.cancel()
+        sceneExecutor.close()
+        pendingScene.set(null)
         disposeCanvas()
     }
 
     override fun paintGL() {
-        if (sceneDirty) {
-            sceneDirty = false
-            rebuildScene()
-        }
+        applyPendingScene()
         val width = framebufferWidth.coerceAtLeast(1)
         val height = framebufferHeight.coerceAtLeast(1)
         GL11C.glViewport(0, 0, width, height)
@@ -317,15 +347,35 @@ internal class LwjglSolidCanvas(
         render()
     }
 
-    private fun rebuildScene() {
-        val selectedLayers = layerSelection
-        ambientLighting = resolveAmbientLighting(solid.collectAmbientLights(layerSelection = selectedLayers))
-        pointLights = solid.collectPointLights(layerSelection = selectedLayers).take(MAX_POINT_LIGHTS)
-        val geometry = SceneGeometryBuilder(
-            defaultColor,
-            lineWidthRange.get(0),
-            lineWidthRange.get(1),
-        ).build(solid, selectedLayers)
+    // LLM generated code: prepare snapshots and geometry asynchronously, then apply changed buffers on the GL thread.
+    private fun scheduleSceneBuild() {
+        if (disposed) return
+        notifySceneUpdating(true)
+        val snapshot = try {
+            solid.snapshotForSceneBuild()
+        } catch (exception: Exception) {
+            logger.warning("Could not snapshot LWJGL scene; building from the live model: ${exception.message}")
+            solid
+        }
+        sceneScheduler.submit(SceneBuildInput(snapshot, layerSelection))
+    }
+
+    private fun buildScene(input: SceneBuildInput): BuiltScene {
+        val selectedLayers = input.layers
+        val ambient = resolveAmbientLighting(input.snapshot.collectAmbientLights(layerSelection = selectedLayers))
+        val lights = input.snapshot.collectPointLights(layerSelection = selectedLayers).take(MAX_POINT_LIGHTS)
+        val geometry = SceneGeometryBuilder(defaultColor, minLineWidth, maxLineWidth)
+            .build(input.snapshot, selectedLayers)
+        return BuiltScene(ambient, lights, geometry)
+    }
+
+    private fun applyPendingScene() {
+        (val revision, val scene) = pendingScene.getAndSet(null) ?: return
+        if (!sceneScheduler.isCurrent(revision)) return
+
+        val geometry = scene.geometry
+        ambientLighting = scene.ambientLighting
+        pointLights = scene.pointLights
         vertexCount = uploadMesh(geometry.opaqueTriangles, vertexArray, vertexBuffer)
         opaqueTriangleBatches = geometry.opaqueTriangleBatches
         uploadMesh(geometry.transparentTriangles, transparentVertexArray, transparentVertexBuffer)
@@ -335,6 +385,28 @@ internal class LwjglSolidCanvas(
         transparentDrawItems = geometry.transparentItems
         pickTriangles = geometry.pickTriangles
         pickLineSegments = geometry.pickLineSegments
+        notifySceneUpdating(false, revision)
+    }
+
+    private fun notifySceneUpdating(isUpdating: Boolean, revision: Long? = null) {
+        val notify = {
+            if (!disposed && (revision == null || sceneScheduler.isCurrent(revision))) {
+                onSceneUpdating?.invoke(isUpdating)
+            }
+        }
+        if (EventQueue.isDispatchThread()) {
+            notify()
+        } else {
+            EventQueue.invokeLater(notify)
+        }
+    }
+
+    private fun requestRenderAsync() {
+        if (EventQueue.isDispatchThread()) {
+            requestRender()
+        } else {
+            EventQueue.invokeLater { if (!disposed) requestRender() }
+        }
     }
 
     private fun selectAt(screenX: Int, screenY: Int) {
@@ -477,5 +549,33 @@ internal class LwjglSolidCanvas(
     private companion object {
         const val CLICK_DRAG_THRESHOLD = 4
         const val ALIASED_LINE_WIDTH_RANGE: Int = 0x846E
+        const val VERTEX_COMPONENTS = 7
+        val logger: Logger = Logger.getLogger(LwjglSolidCanvas::class.java.name)
     }
+}
+
+private data class SceneBuildInput(
+    val snapshot: Solid,
+    val layers: LwjglLayerSelection,
+)
+
+private data class BuiltScene(
+    val ambientLighting: RgbColor,
+    val pointLights: List<PointLightContribution>,
+    val geometry: SceneGeometry,
+)
+
+private data class PendingScene(val revision: Long, val scene: BuiltScene)
+
+private fun Solid.snapshotForSceneBuild(): Solid {
+    val sceneParent = parent
+    val visionManager = manager
+    val snapshot = if (visionManager != null) {
+        visionManager.decodeFromJson(visionManager.encodeToJsonElement(this)) as? Solid
+            ?: error("Serialized scene root is not a Solid")
+    } else {
+        Solids.decodeFromString(Solids.encodeToString(this))
+    }
+    snapshot.parent = sceneParent
+    return snapshot
 }

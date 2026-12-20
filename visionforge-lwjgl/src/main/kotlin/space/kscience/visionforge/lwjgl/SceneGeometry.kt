@@ -7,20 +7,25 @@ import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.solid.*
 import java.util.logging.Logger
 
-// LLM generated code: isolate CPU-side scene traversal and geometry batching from the OpenGL canvas.
+// LLM generated code: isolate CPU-side scene traversal and geometry batching from OpenGL.
 internal data class LineDrawBatch(val width: Float, val first: Int, val count: Int)
 internal data class OpaqueTriangleDrawBatch(val first: Int, val count: Int, val wireframe: Boolean)
 
 internal data class SceneGeometry(
-    val opaqueTriangles: List<Float>,
+    val opaqueTriangles: MutableList<Float>,
     val opaqueTriangleBatches: List<OpaqueTriangleDrawBatch>,
-    val transparentTriangles: List<Float>,
-    val opaqueLines: List<Float>,
-    val transparentLines: List<Float>,
+    val transparentTriangles: MutableList<Float>,
+    val opaqueLines: MutableList<Float>,
+    val transparentLines: MutableList<Float>,
     val transparentItems: List<TransparentDrawItem>,
     val opaqueLineBatches: List<LineDrawBatch>,
     val pickTriangles: List<PickTriangle>,
     val pickLineSegments: List<PickLineSegment>,
+)
+
+private data class FlattenedLines(
+    val vertices: MutableList<Float>,
+    val batches: List<LineDrawBatch>,
 )
 
 internal class SceneGeometryBuilder(
@@ -50,16 +55,16 @@ internal class SceneGeometryBuilder(
         pickLineSegments.clear()
 
         visit(solid, Name.EMPTY, emptyList(), true, false, selectedLayers)
-        val [opaqueLines, opaqueLineBatches] = flattenLines(opaqueLinesByWidth)
-        val [transparentLines, _] = flattenLines(transparentLinesByWidth, transparent = true)
+        val opaqueLines = flattenLines(opaqueLinesByWidth)
+        val transparentLines = flattenLines(transparentLinesByWidth, transparent = true)
         return SceneGeometry(
             opaqueTriangles = opaqueTriangles,
             opaqueTriangleBatches = opaqueTriangleBatches,
             transparentTriangles = transparentTriangles,
-            opaqueLines = opaqueLines,
-            transparentLines = transparentLines,
+            opaqueLines = opaqueLines.vertices,
+            transparentLines = transparentLines.vertices,
             transparentItems = transparentItems,
-            opaqueLineBatches = opaqueLineBatches,
+            opaqueLineBatches = opaqueLines.batches,
             pickTriangles = pickTriangles.toList(),
             pickLineSegments = pickLineSegments.toList(),
         )
@@ -92,7 +97,7 @@ internal class SceneGeometryBuilder(
         if (usedFallback) logger.warning("Invalid material color at $path; using the default blue")
         val opacity = node.resolveMaterialOpacity()
         when {
-            node is SolidContainer && source is SolidContainer -> node.visions.forEach { (name, child) ->
+            node is SolidContainer && source is SolidContainer -> node.visions.forEach { [name, child] ->
                 val hidden = underHiddenNode || name.body.startsWith("@")
                 val childPath = if (hidden) path else path + name
                 visit(child, childPath, transforms, true, hidden, selectedLayers)
@@ -197,10 +202,10 @@ internal class SceneGeometryBuilder(
     private fun flattenLines(
         linesByWidth: Map<Float, List<Float>>,
         transparent: Boolean = false,
-    ): Pair<List<Float>, List<LineDrawBatch>> {
+    ): FlattenedLines {
         val vertices = ArrayList<Float>()
         val batches = ArrayList<LineDrawBatch>()
-        linesByWidth.forEach { (width, lineVertices) ->
+        linesByWidth.forEach { [width, lineVertices] ->
             if (lineVertices.isEmpty()) return@forEach
             val first = vertices.size / VERTEX_COMPONENTS
             vertices.addAll(lineVertices)
@@ -228,7 +233,7 @@ internal class SceneGeometryBuilder(
                 batches.add(LineDrawBatch(width, first, count))
             }
         }
-        return vertices to batches
+        return FlattenedLines(vertices, batches)
     }
 
     private fun Solid.toRenderableTriangleMesh(): TriangleMesh = when (this) {
