@@ -1,4 +1,4 @@
-# Module visionforge-gdml
+# Module visionforge-hep
 
 
 
@@ -6,7 +6,7 @@
 
 ## Artifact:
 
-The Maven coordinates of this project are `space.kscience:visionforge-gdml:0.5.3-dev-2`.
+The Maven coordinates of this project are `space.kscience:visionforge-hep:0.6.0`.
 
 **Gradle Kotlin DSL:**
 ```kotlin
@@ -16,6 +16,6 @@ repositories {
 }
 
 dependencies {
-    implementation("space.kscience:visionforge-gdml:0.5.3-dev-2")
+    implementation("space.kscience:visionforge-hep:0.6.0")
 }
 ```

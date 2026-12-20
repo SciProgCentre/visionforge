@@ -10,6 +10,7 @@
 - Consumer bundle regression check for Makio MeshLine dependency resolution.
 
 ### Changed
+- Consolidated the `visionforge-lwjgl` implementation documentation and corrected obsolete scene-update benchmark claims.
 - Replace color chooser library for compose-multiplatform
 - Cap method in GeometryBuilder replaced with `face`
 - Migrated from OpenGl to WebGPURenderer in Three.js
