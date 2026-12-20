@@ -26,6 +26,7 @@
 - Separate CERN ROOT module. Merged it and gdml to visionforg-hep module
 
 ### Fixed
+- Fix inverted colors when converting signed ARGB values to RGB strings.
 - Fix descendant coloring in factory demo by using a prioritized highlight style reference and changing style definitions dynamically.
 - Fix the problem with plotly vision errors due to VisionChangedEvent
 - Add dispatch for VisionChangedEvent in default vision processor
