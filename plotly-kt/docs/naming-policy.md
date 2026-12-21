@@ -2,8 +2,6 @@
 
 This document defines the naming conventions and design guidelines for models, properties, DSL extensions, and enums in `plotly-kt`.
 
-The primary design principle is to **maximize developer ergonomics and intuition** by providing standard idiomatic Kotlin declarations while preserving an exact 1:1 match with JavaScript `plotly.js` properties to minimize mental context switching when referring to official Plotly documentation.
-
 ---
 
 ## 1. Properties and Inner Model Functions
