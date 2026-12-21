@@ -2,8 +2,9 @@ plugins {
     kotlin("multiplatform")
     kotlin("plugin.serialization")
     alias(spclibs.plugins.kotlin.jupyter.api)
-    id("com.gradleup.shadow") version "8.3.6"
-
+    alias(spclibs.plugins.compose.compiler)
+    alias(spclibs.plugins.compose.jb)
+//    id("com.gradleup.shadow") version "8.3.6"
 }
 
 repositories {
@@ -64,6 +65,13 @@ kotlin {
             dependencies {
                 implementation("io.ktor:ktor-server-cio")
                 implementation(projects.visionforgeServer)
+
+                implementation(projects.visionforgeLwjgl)
+                implementation(compose.desktop.currentOs)
+                implementation(project.dependencies.platform("org.lwjgl:lwjgl-bom:3.4.2"))
+                implementation("org.lwjglx:lwjgl3-awt:0.2.5")
+                implementation("org.lwjgl:lwjgl-opengl")
+
                 implementation(spclibs.logback.classic)
             }
         }

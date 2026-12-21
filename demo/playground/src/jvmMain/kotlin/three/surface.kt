@@ -1,5 +1,6 @@
-package space.kscience.visionforge.examples
+package space.kscience.visionforge.examples.three
 
+import space.kscience.visionforge.examples.makeVisionFile
 import space.kscience.visionforge.solid.ambientLight
 import space.kscience.visionforge.solid.polygon
 import space.kscience.visionforge.solid.solid

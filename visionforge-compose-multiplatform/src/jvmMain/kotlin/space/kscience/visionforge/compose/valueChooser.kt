@@ -2,8 +2,11 @@
 
 package space.kscience.visionforge.compose
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -15,16 +18,19 @@ import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.input.KeyboardType
-import com.eygraber.compose.colorpicker.ColorPicker
+import androidx.compose.ui.unit.dp
+import com.github.skydoves.colorpicker.compose.HsvColorPicker
+import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import kotlinx.coroutines.flow.collectLatest
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.meta.descriptors.MetaDescriptor
 import space.kscience.dataforge.meta.descriptors.allowedValues
+import space.kscience.visionforge.Colors
 import space.kscience.visionforge.widgetType
 import kotlin.math.roundToInt
+import java.lang.reflect.Modifier as JavaModifier
 
 
 @Composable
@@ -66,6 +72,7 @@ public fun BooleanValueChooser(
             innerValue = !innerValue
             onValueChange(innerValue.asValue())
         },
+        modifier = Modifier.fillMaxWidth(),
         colors = if (innerValue) ButtonDefaults.buttonColors(Color.Green) else ButtonDefaults.buttonColors(Color.Gray)
     ) {
         if (innerValue) {
@@ -147,6 +154,56 @@ public fun ComboValueChooser(
 }
 
 
+// LLM generated code: ColorValueChooser color bar with dropdown HsvColorPicker.
+private val namedColors: Map<String, Int> by lazy {
+    Colors::class.java.fields.asSequence()
+        .filter { it.type == Int::class.javaPrimitiveType && JavaModifier.isStatic(it.modifiers) }
+        .associate { field -> field.name.lowercase() to field.getInt(null) }
+}
+
+private fun Value.toColor(): Color? {
+    if (type == ValueType.NUMBER) {
+        val intVal = int
+        return if ((intVal and 0xFF000000.toInt()) == 0) {
+            Color(intVal or 0xFF000000.toInt())
+        } else {
+            Color(intVal)
+        }
+    }
+    val str = string.trim()
+    if (str.startsWith("#")) {
+        val digits = str.removePrefix("#")
+        return when (digits.length) {
+            3 -> {
+                val r = digits[0].digitToIntOrNull(16) ?: return null
+                val g = digits[1].digitToIntOrNull(16) ?: return null
+                val b = digits[2].digitToIntOrNull(16) ?: return null
+                Color(r * 17, g * 17, b * 17)
+            }
+            6 -> {
+                val rgb = digits.toIntOrNull(16) ?: return null
+                Color(rgb or 0xFF000000.toInt())
+            }
+            8 -> {
+                val argb = digits.toLongOrNull(16)?.toInt() ?: return null
+                Color(argb)
+            }
+            else -> null
+        }
+    }
+    str.toIntOrNull()?.let { intVal ->
+        return if ((intVal and 0xFF000000.toInt()) == 0) {
+            Color(intVal or 0xFF000000.toInt())
+        } else {
+            Color(intVal)
+        }
+    }
+    namedColors[str.lowercase()]?.let { rgb ->
+        return Color(rgb or 0xFF000000.toInt())
+    }
+    return null
+}
+
 @Composable
 public fun ColorValueChooser(
     descriptor: MetaDescriptor?,
@@ -154,13 +211,43 @@ public fun ColorValueChooser(
     value: Value?,
     onValueChange: (Value?) -> Unit,
 ) {
-    //var innerValue by remember { mutableStateOf(value ?: descriptor?.defaultValue) }
+    var expanded by remember { mutableStateOf(false) }
+    val controller = rememberColorPickerController()
+    val currentColor = remember(value, descriptor) {
+        value?.toColor() ?: descriptor?.defaultValue?.toColor() ?: Color.White
+    }
 
     Box(Modifier.fillMaxWidth()) {
-        ColorPicker(Modifier.fillMaxWidth()) {
-            if (it.isSpecified) {
-                onValueChange(it.toArgb().asValue())
-            }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(32.dp)
+                .border(1.dp, MaterialTheme.colors.onSurface.copy(alpha = 0.2f), RoundedCornerShape(4.dp))
+                .background(currentColor, RoundedCornerShape(4.dp))
+                .clickable { expanded = !expanded }
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.padding(8.dp)
+        ) {
+            HsvColorPicker(
+                modifier = Modifier.size(200.dp),
+                controller = controller,
+                initialColor = currentColor,
+                onColorChanged = {
+                    if (it.fromUser) {
+                        onValueChange(it.color.toArgb().asValue())
+                    }
+                },
+                onColorPickingFinished = {
+                    if (it.fromUser) {
+                        onValueChange(it.color.toArgb().asValue())
+                        expanded = false
+                    }
+                }
+            )
         }
     }
 }
@@ -199,6 +286,7 @@ public fun MultiSelectChooser(
             state = textFieldState,
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.fillMaxWidth(),
         )
 
         ExposedDropdownMenu(

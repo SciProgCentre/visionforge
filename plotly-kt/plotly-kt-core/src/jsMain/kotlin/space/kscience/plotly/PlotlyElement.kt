@@ -151,11 +151,11 @@ public fun PlotlyElement.on(eventType: PlotlyEventListenerType, block: MouseEven
                 curveNumber = it.curveNumber as Int,
                 pointNumber = it.pointNumber as? Int,
                 pointIndex = it.pointIndex as? Int,
-                x = (it.x as Any?)?.let { v -> Value.of(v) },
-                y = (it.y as Any?)?.let { v -> Value.of(v) },
-                z = (it.z as Any?)?.let { v -> Value.of(v) },
-                lat = (it.lat as Any?)?.let { v -> Value.of(v) },
-                lon = (it.lon as Any?)?.let { v -> Value.of(v) },
+                x = it.x?.let { v -> Value.of(v) },
+                y = it.y?.let { v -> Value.of(v) },
+                z = it.z?.let { v -> Value.of(v) },
+                lat = it.lat?.let { v -> Value.of(v) },
+                lon = it.lon?.let { v -> Value.of(v) },
                 data = Json.decodeFromDynamic(it.data)
             )
         })

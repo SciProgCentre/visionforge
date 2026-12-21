@@ -3,12 +3,15 @@
 ## Unreleased
 
 ### Added
+- Compose Multiplatform LWJGL renderer for 3D (prototype)
 - Support for Plotly 3d plots
 - Support for Plotly.js 4.x runtime, MapLibre geo mapping (`GeoMap`, `ScatterMap`, `ChoroplethMap`), and Plotly 4 migration documentation in `plotly-kt-core`.
 - Three.js wrapper API index and reproducible comparison against the configured runtime and type declarations.
 - Consumer bundle regression check for Makio MeshLine dependency resolution.
 
 ### Changed
+- Consolidated the `visionforge-lwjgl` implementation documentation and corrected obsolete scene-update benchmark claims.
+- Replace color chooser library for compose-multiplatform
 - Cap method in GeometryBuilder replaced with `face`
 - Migrated from OpenGl to WebGPURenderer in Three.js
 - Minimal JDK updated to 25
@@ -21,9 +24,10 @@
 ### Deprecated
 
 ### Removed
-- Separate cern root module. Merged it and gdml to visionforg-hep module
+- Separate CERN ROOT module. Merged it and gdml to visionforg-hep module
 
 ### Fixed
+- Fix inverted colors when converting signed ARGB values to RGB strings.
 - Fix descendant coloring in factory demo by using a prioritized highlight style reference and changing style definitions dynamically.
 - Fix the problem with plotly vision errors due to VisionChangedEvent
 - Add dispatch for VisionChangedEvent in default vision processor

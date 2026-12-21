@@ -12,7 +12,7 @@ public class ChoroplethMapBox : GeoTrace() {
     public companion object
 }
 
-@Deprecated("Use choroplethmap instead in Plotly 4", ReplaceWith("choroplethmap(block)"))
+@Deprecated("Use choroplethmap instead in Plotly 4", ReplaceWith("choroplethMap(block)"))
 public inline fun Plot.choroplethMapBox(block: ChoroplethMapBox.() -> Unit): ChoroplethMapBox {
     val trace = ChoroplethMapBox().apply(block)
     traces(trace)

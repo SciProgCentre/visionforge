@@ -1,6 +1,7 @@
 plugins {
     id("space.kscience.gradle.mpp")
     alias(libs.plugins.kotlin.jupyter.api)
+    `maven-publish`
 }
 
 description = "Common visionforge jupyter module"

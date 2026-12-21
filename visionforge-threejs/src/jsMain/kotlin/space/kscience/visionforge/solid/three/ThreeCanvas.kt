@@ -86,7 +86,7 @@ public class ThreeCanvas(
     private var picked: Object3D? = null
 
     private val renderer = WebGPURenderer(WebGPURendererParams(antialias = true)).apply {
-        setClearColor(Colors.skyblue, 1)
+        setClearColor(options.backgroundColor, 1)
     }
 
     private val canvas = (renderer.domElement as HTMLCanvasElement).apply {
@@ -153,6 +153,10 @@ public class ThreeCanvas(
         }
 
         //Clipping planes
+        options.useProperty(Canvas3DOptions::backgroundColor) { backgroundColor ->
+            renderer.setClearColor(backgroundColor, 1)
+        }
+
         options.useProperty(Canvas3DOptions::clipping) { clipping: PointScheme ->
             if (clipping.meta.isEmpty()) {
                 clippingGroup.clippingPlanes = emptyArray()

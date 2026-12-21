@@ -62,10 +62,6 @@ To learn more about DataForge, please consult the following URLs:
 ## Modules contained in this repository
 
 
-### [cern-root-loader](cern-root-loader)
->
-> **Maturity**: EXPERIMENTAL
-
 ### [plotly-kt](plotly-kt)
 >
 > **Maturity**: STABLE
@@ -82,7 +78,7 @@ To learn more about DataForge, please consult the following URLs:
 >
 > **Maturity**: DEVELOPMENT
 
-### [visionforge-gdml](visionforge-hep)
+### [visionforge-hep](visionforge-hep)
 >
 > **Maturity**: DEPRECATED
 
@@ -90,6 +86,10 @@ To learn more about DataForge, please consult the following URLs:
 > Common visionforge jupyter module
 >
 > **Maturity**: EXPERIMENTAL
+
+### [visionforge-lwjgl](visionforge-lwjgl)
+>
+> **Maturity**: PROTOTYPE
 
 ### [visionforge-markdown](visionforge-markdown)
 >
@@ -124,6 +124,10 @@ To learn more about DataForge, please consult the following URLs:
 > **Maturity**: EXPERIMENTAL
 
 ### [demo/js-playground](demo/js-playground)
+>
+> **Maturity**: EXPERIMENTAL
+
+### [demo/lwjgl-demo](demo/lwjgl-demo)
 >
 > **Maturity**: EXPERIMENTAL
 

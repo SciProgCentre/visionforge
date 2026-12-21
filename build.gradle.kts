@@ -11,22 +11,8 @@ plugins {
 
 allprojects {
     group = "space.kscience"
-    version = "0.6.0-dev"
+    version = "0.6.0"
 }
-
-subprojects {
-    if (name.startsWith("visionforge")) apply<MavenPublishPlugin>()
-
-    repositories {
-        mavenLocal()
-        maven("https://repo.kotlin.link")
-        mavenCentral()
-        maven("https://maven.jzy3d.org/releases")
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
-    }
-
-}
-
 
 kscienceProject {
     pom("https://github.com/SciProgCentre/visionforge") {

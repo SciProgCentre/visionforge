@@ -1,8 +1,7 @@
 plugins {
     id("space.kscience.gradle.mpp")
+    `maven-publish`
 }
-
-val tablesVersion = "0.4.1"
 
 kscience {
     jvm()
@@ -28,7 +27,7 @@ kscience {
         api(libs.dataforge.tables)
     }
     jsMain {
-        api("org.jetbrains.kotlin-wrappers:kotlin-js")
+        api(kotlinWrappers.js)
         npm("tabulator-tables", "6.3.1")
     }
 }

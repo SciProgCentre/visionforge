@@ -39,6 +39,10 @@ dependencyResolutionManagement {
         create("spclibs") {
             from("space.kscience:version-catalog:$toolsVersion")
         }
+        create("kotlinWrappers") {
+            val wrappersVersion = "2026.12.3"
+            from("org.jetbrains.kotlin-wrappers:kotlin-wrappers-catalog:$wrappersVersion")
+        }
     }
 }
 
@@ -47,6 +51,7 @@ include(
     ":visionforge-compose-html",
     ":visionforge-compose-multiplatform",
     ":visionforge-solid",
+    ":visionforge-lwjgl",
     ":visionforge-threejs",
     ":visionforge-threejs:visionforge-threejs-server",
     ":visionforge-hep",
@@ -55,6 +60,7 @@ include(
     ":visionforge-tables",
     ":visionforge-markdown",
     ":demo:solid-showcase",
+    ":demo:lwjgl-demo",
     ":demo:gdml",
     ":demo:muon-monitor",
     ":demo:sat-demo",

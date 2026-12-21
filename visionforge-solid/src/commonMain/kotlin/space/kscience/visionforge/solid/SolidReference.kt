@@ -138,7 +138,7 @@ public class SolidReference(
                 prototype.parent?.readProperty(propertyName, inherited, useStyles)?.let { return@withDefault it }
             }
 
-            descriptor.defaultNode[name]
+            descriptor.defaultNode[propertyName]
         }
     }
 
@@ -199,7 +199,7 @@ private class SolidReferenceChild(
                 prototype.parent?.readProperty(propertyName, inherited, useStyles)?.let { return@withDefault it }
             }
 
-            descriptor.defaultNode[name]
+            descriptor.defaultNode[propertyName]
         }
     }
 
@@ -208,7 +208,6 @@ private class SolidReferenceChild(
         inherited: Boolean,
         useStyles: Boolean
     ): Meta? {
-        println("read reference property")
         val listOfMeta = buildList {
             //1. resolve own properties
             add(properties[name])

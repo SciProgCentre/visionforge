@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -36,10 +37,46 @@ public sealed class EditorPropertyState {
     public data object Undefined : EditorPropertyState()
 }
 
-/**
- * @param rootMeta Root config object - always non-null
- * @param rootDescriptor Full path to the displayed node in [rootMeta]. Could be empty
- */
+internal data class PropertyEditorEntry(
+    val name: Name,
+    val depth: Int,
+    val expanded: Boolean,
+    val hasChildren: Boolean,
+    val state: EditorPropertyState,
+)
+
+// LLM generated code: flatten nested metadata and descriptor nodes for stable property-editor rendering.
+internal fun buildPropertyEditorEntries(
+    rootMeta: MutableMeta,
+    getPropertyState: (Name) -> EditorPropertyState,
+    rootDescriptor: MetaDescriptor?,
+    rootName: Name = Name.EMPTY,
+    initialExpanded: Boolean = true,
+    expandedPaths: Map<Name, Boolean> = emptyMap(),
+): List<PropertyEditorEntry> = buildList {
+    fun keys(name: Name): Set<NameToken> = buildSet {
+        val descriptorNodes = rootDescriptor?.get(name)?.nodes.orEmpty()
+        descriptorNodes.filterNot { (key, value) ->
+            key.startsWith("@") || value.hidden
+        }.keys.forEach { add(NameToken(it)) }
+        rootMeta[name]?.items?.keys?.filterNot { token ->
+            token.body.startsWith("@") || descriptorNodes[token.body]?.hidden == true
+        }?.let(::addAll)
+    }
+
+    fun collect(name: Name, depth: Int) {
+        val childKeys = keys(name)
+        val expanded = expandedPaths[name] ?: if (name == rootName) initialExpanded else true
+        add(PropertyEditorEntry(name, depth, expanded, childKeys.isNotEmpty(), getPropertyState(name)))
+        if (expanded) {
+            childKeys.forEach { token -> collect(name + token, depth + 1) }
+        }
+    }
+
+    collect(rootName, 0)
+}
+
+// LLM generated code: render flattened property rows with aligned labels and controls for deeply nested metadata.
 @Composable
 public fun PropertyEditor(
     rootMeta: MutableMeta,
@@ -49,90 +86,86 @@ public fun PropertyEditor(
     rootDescriptor: MetaDescriptor?,
     initialExpanded: Boolean? = null,
 ) {
-    var expanded: Boolean by remember { mutableStateOf(initialExpanded ?: true) }
-    val descriptor: MetaDescriptor? by derivedStateOf { rootDescriptor?.get(name) }
-    var displayedValue by remember { mutableStateOf(rootMeta.getValue(name)) }
-    var editorPropertyState: EditorPropertyState by remember { mutableStateOf(getPropertyState(name)) }
-
-    fun buildKeys() = buildSet {
-        descriptor?.nodes?.filterNot {
-            it.key.startsWith("@") || it.value.hidden
-        }?.forEach {
-            add(NameToken(it.key))
-        }
-        rootMeta[name]?.items?.keys?.filterNot { it.body.startsWith("@") }?.let { addAll(it) }
+    var refreshVersion by remember(rootMeta, name) { mutableStateOf(0) }
+    var expandedPaths by remember(rootMeta, name) { mutableStateOf<Map<Name, Boolean>>(emptyMap()) }
+    val expanded = expandedPaths + (name to (expandedPaths[name] ?: (initialExpanded ?: true)))
+    val entries = remember(rootMeta, rootDescriptor, name, expanded, refreshVersion) {
+        buildPropertyEditorEntries(
+            rootMeta = rootMeta,
+            getPropertyState = getPropertyState,
+            rootDescriptor = rootDescriptor,
+            rootName = name,
+            initialExpanded = initialExpanded ?: true,
+            expandedPaths = expanded,
+        )
     }
 
-    var keys by remember { mutableStateOf(buildKeys()) }
-
-    val token = name.lastOrNull()?.toString() ?: "Properties"
-
-    fun update() {
-        displayedValue = rootMeta.getValue(name)
-        editorPropertyState = getPropertyState(name)
-        keys = buildKeys()
-    }
-
-    LaunchedEffect(rootMeta) {
+    LaunchedEffect(rootMeta, updates, name) {
         updates.collect { updatedName ->
-            if (name.startsWith(updatedName)) {
-                update()
+            if (name.startsWith(updatedName) || updatedName.startsWith(name)) {
+                refreshVersion++
             }
         }
     }
-    Column(modifier = Modifier.fillMaxWidth().padding(start = 20.dp)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(start = 20.dp)) {
-            //if node has children
-            if (keys.isNotEmpty()) {
-                TextButton(
-                    { expanded = !expanded },
-                    modifier = Modifier.align(Alignment.CenterVertically).width(40.dp)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        entries.forEach { entry ->
+            val descriptor = rootDescriptor?.get(entry.name)
+            val token = entry.name.lastOrNull()?.toString() ?: "Properties"
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f).padding(start = (entry.depth * 20).dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (expanded) {
-                        Icon(Icons.Filled.ExpandLess, "collapse")
+                    if (entry.hasChildren) {
+                        TextButton(
+                            onClick = { expandedPaths = expandedPaths + (entry.name to !entry.expanded) },
+                            modifier = Modifier.width(40.dp),
+                        ) {
+                            if (entry.expanded) {
+                                Icon(Icons.Filled.ExpandLess, "collapse")
+                            } else {
+                                Icon(Icons.Filled.ExpandMore, "expand")
+                            }
+                        }
                     } else {
-                        Icon(Icons.Filled.ExpandMore, "expand")
+                        Spacer(Modifier.width(40.dp))
                     }
-                }
-            }
-            Text(
-                token,
-                color = when (editorPropertyState) {
-                    is EditorPropertyState.Default, EditorPropertyState.Undefined -> Color.Gray
-                    else -> Color.Unspecified
-                },
-                modifier = Modifier.align(Alignment.CenterVertically)
-            )
-            Spacer(modifier = Modifier.weight(1f))
-
-            if (!name.isEmpty() && descriptor?.valueRestriction != ValueRestriction.ABSENT) {
-                Box(modifier = Modifier.padding(1.dp, 5.dp).width(160.dp)) {
-                    ValueChooser(descriptor, editorPropertyState, displayedValue) {
-                        rootMeta.setValue(name, it)
-                        update()
-                    }
+                    Text(
+                        token,
+                        color = when (entry.state) {
+                            is EditorPropertyState.Default, EditorPropertyState.Undefined -> Color.Gray
+                            else -> Color.Unspecified
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
+                    )
                 }
 
-            }
-            if (!name.isEmpty()) {
-                TextButton(
-                    onClick = {
-                        rootMeta.remove(name)
-                        update()
-                    },
-                    enabled = editorPropertyState == EditorPropertyState.Defined,
-                    modifier = Modifier.align(Alignment.CenterVertically).width(50.dp)
-                ) {
-                    if (editorPropertyState == EditorPropertyState.Defined) {
-                        Icon(Icons.Filled.Clear, "Reset")
+                if (!entry.name.isEmpty() && descriptor?.valueRestriction != ValueRestriction.ABSENT) {
+                    Box(modifier = Modifier.width(160.dp).padding(horizontal = 1.dp, vertical = 5.dp)) {
+                        ValueChooser(descriptor, entry.state, rootMeta.getValue(entry.name)) {
+                            rootMeta.setValue(entry.name, it)
+                            refreshVersion++
+                        }
                     }
                 }
-            }
-        }
-        if (expanded) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                keys.forEach { token ->
-                    PropertyEditor(rootMeta, getPropertyState, updates, name + token, rootDescriptor, expanded)
+                if (!entry.name.isEmpty()) {
+                    TextButton(
+                        onClick = {
+                            rootMeta.remove(entry.name)
+                            refreshVersion++
+                        },
+                        enabled = entry.state == EditorPropertyState.Defined,
+                        modifier = Modifier.align(Alignment.CenterVertically).width(40.dp),
+                    ) {
+                        if (entry.state == EditorPropertyState.Defined) {
+                            Icon(Icons.Filled.Clear, "Reset")
+                        }
+                    }
                 }
             }
         }

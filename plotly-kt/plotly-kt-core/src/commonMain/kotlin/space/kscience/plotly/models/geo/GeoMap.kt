@@ -44,6 +44,27 @@ public fun GeoMap.useOpenStreetMap() {
 }
 
 /**
+ * Configures this map to use the built-in Carto Positron style.
+ *
+ * The Carto Positron style is a light, neutral basemap suitable for displaying
+ * data overlays with minimal visual distraction. This function sets the map
+ * style identifier to `"carto-positron"`.
+ */
+public fun GeoMap.useCartoPositronMap() {
+    style = "carto-positron".asValue()
+}
+
+/**
+ * Configures this [GeoMap] to use the Carto Dark Matter basemap style.
+ *
+ * Sets the map style to the built-in Plotly MapLibre style identifier `carto-darkmatter`,
+ * providing a dark-themed background suitable for high-contrast geographic visualizations.
+ */
+public fun GeoMap.useCartoDarkMatterMap() {
+    style = "carto-darkmatter".asValue()
+}
+
+/**
  * Configures map center coordinates (latitude and longitude).
  */
 public fun GeoMap.center(block: MapCoordinates.() -> Unit) {
@@ -80,14 +101,4 @@ public fun Layout.map(index: Int, block: GeoMap.() -> Unit) {
  */
 public fun Plot.map(block: GeoMap.() -> Unit) {
     layout.map(block)
-}
-
-/**
- * Configures map layout on a [Plot] with OpenStreetMap base tiles enabled.
- */
-public fun Plot.openStreetMap(block: GeoMap.() -> Unit) {
-    layout.map {
-        useOpenStreetMap()
-        block()
-    }
 }
