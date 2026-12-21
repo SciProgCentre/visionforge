@@ -1,7 +1,6 @@
 package space.kscience.visionforge
 
 import space.kscience.dataforge.meta.*
-import kotlin.math.max
 
 /**
  * Definitions of common colors. Taken from
@@ -203,10 +202,7 @@ public object Colors {
     /**
      * Convert Int color to string of format #rrggbb
      */
-    fun rgbToString(rgb: Int): String {
-        val string = rgb.toString(16).padStart(6, '0')
-        return "#" + string.substring(max(0, string.length - 6))
-    }
+    fun rgbToString(rgb: Int): String = "#" + (rgb and 0xFFFFFF).toString(16).padStart(6, '0')
 
     /**
      * Convert three bytes representing color to string of format #rrggbb

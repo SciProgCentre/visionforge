@@ -86,7 +86,7 @@ open external class BufferGeometry {
     fun addGroup(start: Int, count: Int, materialIndex: Int = definedExternally)
 
     fun setAttribute(name: String, attribute: BufferAttribute)
-    fun getAttribute(name: String): BufferAttribute
+    fun getAttribute(name: String): BufferAttribute?
     fun deleteAttribute(name: String): BufferGeometry
 
     fun setIndex(index: BufferAttribute)

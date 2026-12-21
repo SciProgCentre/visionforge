@@ -38,6 +38,7 @@ class SerializationTest {
             plugin(VisionManager)
         }.request(VisionManager)
     }
+
     @Test
     fun testCubeSerialization() {
         val cube = Box(100f, 100f, 100f).apply {
@@ -49,6 +50,22 @@ class SerializationTest {
         println(string)
         val newCube = Solids.decodeFromString(string)
         assertEquals(cube.properties, newCube.properties)
+    }
+
+    @Test
+    fun testSurfaceSerialization() {
+        val surface = SolidGroup {
+            ambientLight()
+            surface("surface") {
+                layer(0, { polygon(8, 10) }, { polygon(8, 20) })
+                layer(10, { polygon(8, 20) }, { polygon(8, 30) })
+                layer(20, { polygon(8, 10) }, { polygon(8, 20) })
+            }
+        }
+        val string = Solids.encodeToString(surface)
+        println(string)
+        val reconstructed = Solids.decodeFromString(string)
+        assertEquals(surface.properties, reconstructed.properties)
     }
 
     @Test

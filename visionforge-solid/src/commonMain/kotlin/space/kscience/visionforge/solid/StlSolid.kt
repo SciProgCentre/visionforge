@@ -4,7 +4,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import space.kscience.visionforge.MutableVisionContainer
 
-
+/**
+ * Represents a solid model backed by STL geometry.
+ *
+ * This sealed base type groups the supported STL solid variants and provides the
+ * common solid behavior inherited from [SolidBase]. Use its concrete subclasses to
+ * describe STL-based geometry within a vision model.
+ */
 public sealed class StlSolid: SolidBase<StlSolid>()
 
 @Serializable

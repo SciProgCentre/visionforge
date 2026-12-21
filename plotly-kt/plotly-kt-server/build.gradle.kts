@@ -1,7 +1,7 @@
 plugins {
     id("space.kscience.gradle.mpp")
-    alias(spclibs.plugins.compose.compiler)
-    alias(spclibs.plugins.compose.jb)
+//    alias(spclibs.plugins.compose.compiler)
+//    alias(spclibs.plugins.compose.jb)
     `maven-publish`
 }
 
@@ -21,7 +21,6 @@ kscience {
     )
 
     commonMain {
-        api(projects.visionforgeComposeHtml)
         api(projects.plotlyKt.plotlyKtCore)
     }
 
@@ -29,5 +28,8 @@ kscience {
         api(projects.visionforgeServer)
         api(project.dependencies.platform(spclibs.ktor.bom))
         api("io.ktor:ktor-server-cio")
+    }
+    jsMain{
+        api(projects.visionforgeComposeHtml)
     }
 }

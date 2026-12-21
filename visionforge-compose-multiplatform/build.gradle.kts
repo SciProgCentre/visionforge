@@ -4,6 +4,7 @@ plugins {
     id("space.kscience.gradle.mpp")
     alias(spclibs.plugins.compose.compiler)
     alias(spclibs.plugins.compose.jb)
+    `maven-publish`
 }
 
 kscience {
@@ -25,7 +26,8 @@ kotlin {
         }
         jvmMain {
             dependencies {
-                implementation("com.eygraber:compose-color-picker:0.0.19")
+                implementation(libs.compose.colorpicker)
+                implementation(libs.compose.splitpane)
             }
         }
     }

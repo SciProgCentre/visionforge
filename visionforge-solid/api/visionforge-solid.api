@@ -3,7 +3,7 @@ public final class space/kscience/visionforge/solid/AmbientLightSource : space/k
 	public fun <init> ()V
 }
 
-public synthetic class space/kscience/visionforge/solid/AmbientLightSource$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/AmbientLightSource$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/AmbientLightSource$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -24,7 +24,7 @@ public final class space/kscience/visionforge/solid/AxesSolid : space/kscience/v
 	public final fun getSize ()D
 }
 
-public synthetic class space/kscience/visionforge/solid/AxesSolid$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/AxesSolid$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/AxesSolid$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -54,7 +54,7 @@ public final class space/kscience/visionforge/solid/Box : space/kscience/visionf
 	public final fun getZSize ()F
 }
 
-public synthetic class space/kscience/visionforge/solid/Box$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Box$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Box$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -66,6 +66,11 @@ public synthetic class space/kscience/visionforge/solid/Box$$serializer : kotlin
 
 public final class space/kscience/visionforge/solid/Box$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class space/kscience/visionforge/solid/CSGKt {
+	public static final fun composite (Lspace/kscience/visionforge/solid/GeometryBuilder;Lspace/kscience/visionforge/solid/Composite;)V
+	public static final fun composite (Lspace/kscience/visionforge/solid/GeometryBuilder;Lspace/kscience/visionforge/solid/CompositeType;Lspace/kscience/visionforge/solid/GeometrySolid;Lspace/kscience/visionforge/solid/GeometrySolid;)V
 }
 
 public final class space/kscience/visionforge/solid/ColorAccessor : space/kscience/dataforge/meta/MutableValueProvider {
@@ -95,7 +100,7 @@ public final class space/kscience/visionforge/solid/Composite : space/kscience/v
 	public final fun getSecond ()Lspace/kscience/visionforge/solid/Solid;
 }
 
-public synthetic class space/kscience/visionforge/solid/Composite$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Composite$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Composite$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -144,7 +149,7 @@ public final class space/kscience/visionforge/solid/ConeSegment : space/kscience
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/ConeSegment$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/ConeSegment$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/ConeSegment$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -179,7 +184,7 @@ public final class space/kscience/visionforge/solid/ConeSurface : space/kscience
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/ConeSurface$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/ConeSurface$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/ConeSurface$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -206,7 +211,7 @@ public final class space/kscience/visionforge/solid/Convex : space/kscience/visi
 	public final fun getPoints ()Ljava/util/List;
 }
 
-public synthetic class space/kscience/visionforge/solid/Convex$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Convex$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Convex$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -245,7 +250,7 @@ public final class space/kscience/visionforge/solid/CutTube : space/kscience/vis
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/CutTube$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/CutTube$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/CutTube$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -273,7 +278,7 @@ public final class space/kscience/visionforge/solid/Extruded : space/kscience/vi
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/Extruded$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Extruded$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Extruded$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -323,7 +328,7 @@ public final class space/kscience/visionforge/solid/Extruded$Layer {
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/solid/Extruded$Layer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Extruded$Layer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Extruded$Layer$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -355,7 +360,7 @@ public final class space/kscience/visionforge/solid/GenericHexagon : space/kscie
 	public fun getNode8 ()Lspace/kscience/kmath/geometry/Vector3D;
 }
 
-public synthetic class space/kscience/visionforge/solid/GenericHexagon$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/GenericHexagon$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/GenericHexagon$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -466,7 +471,7 @@ public final class space/kscience/visionforge/solid/PointLightSource : space/ksc
 	public fun <init> ()V
 }
 
-public synthetic class space/kscience/visionforge/solid/PointLightSource$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/PointLightSource$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/PointLightSource$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -489,7 +494,7 @@ public final class space/kscience/visionforge/solid/PolyLine : space/kscience/vi
 	public final fun setThickness (Ljava/lang/Number;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/PolyLine$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/PolyLine$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/PolyLine$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -508,6 +513,16 @@ public final class space/kscience/visionforge/solid/PolyLineKt {
 	public static synthetic fun polyline$default (Lspace/kscience/visionforge/MutableVisionContainer;[Lspace/kscience/kmath/geometry/Vector3D;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lspace/kscience/visionforge/solid/PolyLine;
 }
 
+public final class space/kscience/visionforge/solid/PolygonType : java/lang/Enum {
+	public static final field BACK Lspace/kscience/visionforge/solid/PolygonType;
+	public static final field COPLANAR Lspace/kscience/visionforge/solid/PolygonType;
+	public static final field FRONT Lspace/kscience/visionforge/solid/PolygonType;
+	public static final field SPANNING Lspace/kscience/visionforge/solid/PolygonType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lspace/kscience/visionforge/solid/PolygonType;
+	public static fun values ()[Lspace/kscience/visionforge/solid/PolygonType;
+}
+
 public abstract interface class space/kscience/visionforge/solid/PrototypeHolder {
 	public abstract fun getPrototype (Lspace/kscience/dataforge/names/Name;)Lspace/kscience/visionforge/solid/Solid;
 	public abstract fun prototypes (Lkotlin/jvm/functions/Function1;)V
@@ -522,7 +537,7 @@ public final class space/kscience/visionforge/solid/Shape2DBuilder {
 	public final fun point (Ljava/lang/Number;Ljava/lang/Number;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/Shape2DBuilder$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Shape2DBuilder$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Shape2DBuilder$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -577,7 +592,7 @@ public class space/kscience/visionforge/solid/SolidBase : space/kscience/visionf
 	public static final synthetic fun write$Self (Lspace/kscience/visionforge/solid/SolidBase;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;Lkotlinx/serialization/KSerializer;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/SolidBase$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/SolidBase$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public fun <init> (Lkotlinx/serialization/KSerializer;)V
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -612,7 +627,7 @@ public final class space/kscience/visionforge/solid/SolidGroup : space/kscience/
 	public fun setVision (Lspace/kscience/dataforge/names/NameToken;Lspace/kscience/visionforge/solid/Solid;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/SolidGroup$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/SolidGroup$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/SolidGroup$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -695,7 +710,7 @@ public final class space/kscience/visionforge/solid/SolidLabel : space/kscience/
 	public final fun getText ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/solid/SolidLabel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/SolidLabel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/SolidLabel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -775,7 +790,7 @@ public final class space/kscience/visionforge/solid/SolidReference : space/kscie
 	public fun setParent (Lspace/kscience/visionforge/Vision;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/SolidReference$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/SolidReference$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/SolidReference$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -833,7 +848,7 @@ public final class space/kscience/visionforge/solid/Sphere : space/kscience/visi
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/Sphere$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Sphere$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Sphere$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -865,7 +880,7 @@ public final class space/kscience/visionforge/solid/SphereLayer : space/kscience
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/SphereLayer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/SphereLayer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/SphereLayer$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -890,7 +905,7 @@ public final class space/kscience/visionforge/solid/StlBinarySolid : space/kscie
 	public final fun getData ()[B
 }
 
-public synthetic class space/kscience/visionforge/solid/StlBinarySolid$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/StlBinarySolid$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/StlBinarySolid$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -918,7 +933,7 @@ public final class space/kscience/visionforge/solid/StlUrlSolid : space/kscience
 	public final fun getUrl ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/solid/StlUrlSolid$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/StlUrlSolid$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/StlUrlSolid$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -940,7 +955,7 @@ public final class space/kscience/visionforge/solid/Surface : space/kscience/vis
 	public fun toGeometry (Lspace/kscience/visionforge/solid/GeometryBuilder;)V
 }
 
-public synthetic class space/kscience/visionforge/solid/Surface$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Surface$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Surface$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -985,7 +1000,7 @@ public final class space/kscience/visionforge/solid/Surface$Layer {
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class space/kscience/visionforge/solid/Surface$Layer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/solid/Surface$Layer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/solid/Surface$Layer$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;

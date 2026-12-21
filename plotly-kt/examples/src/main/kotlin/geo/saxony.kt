@@ -5,10 +5,11 @@ import space.kscience.dataforge.meta.invoke
 import space.kscience.plotly.Plotly
 import space.kscience.plotly.layout
 import space.kscience.plotly.models.geo.LocationMode
-import space.kscience.plotly.models.geo.choroplethMapBox
+import space.kscience.plotly.models.geo.choroplethMap
 import space.kscience.plotly.models.geo.json.GeoJsonFeatureCollection
 import space.kscience.plotly.models.geo.json.combine
-import space.kscience.plotly.models.geo.openStreetMap
+import space.kscience.plotly.models.geo.map
+import space.kscience.plotly.models.geo.useCartoPositronMap
 import space.kscience.plotly.openInBrowser
 import java.net.URI
 import kotlin.random.Random
@@ -18,7 +19,8 @@ fun main() {
 
     //downloading GeoJson
     val geoJsonString =
-        URI("https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/4_kreise/4_niedrig.geo.json").toURL().readText()
+        URI("https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/4_kreise/4_niedrig.geo.json").toURL()
+            .readText()
 
 
     // Filtering GeoJson features and creating new feature set
@@ -27,7 +29,7 @@ fun main() {
     }.combine()
 
     val plot = Plotly.plot {
-        choroplethMapBox {
+        choroplethMap {
 //          Use this for remote-loaded feature set
 //            geojsonUrl =
 //                "https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/4_kreise/4_niedrig.geo.json"
@@ -49,7 +51,8 @@ fun main() {
         }
 
         // Setup the background map
-        openStreetMap {
+        map {
+            useCartoPositronMap()
             center {
                 lat = 51.05
                 lon = 13.73

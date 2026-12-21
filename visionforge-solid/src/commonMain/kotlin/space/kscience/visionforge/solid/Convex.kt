@@ -3,6 +3,7 @@ package space.kscience.visionforge.solid
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import space.kscience.dataforge.names.NameToken
+import space.kscience.kmath.geometry.euclidean3d.Float32Space3D
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.visionforge.MutableVisionContainer
 
@@ -12,7 +13,7 @@ import space.kscience.visionforge.MutableVisionContainer
 @Serializable
 @SerialName("solid.convex")
 public class Convex(
-    public val points: List<FloatVector3D>
+    public val points: List<@Serializable(Float32Space3D.VectorSerializer::class) FloatVector3D>
 ) : SolidBase<Convex>()
 
 public inline fun MutableVisionContainer<Solid>.convex(

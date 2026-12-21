@@ -18,7 +18,7 @@ import kotlin.js.JsName
  */
 @JsName("PlotlyKt")
 public object Plotly : ContextAware {
-    public const val VERSION: String = "2.35.3"
+    public const val VERSION: String = "4.3.1"
 
     public const val PLOTLY_CDN: String = "https://cdn.plot.ly/plotly-${VERSION}.min.js"
     //"https://cdnjs.cloudflare.com/ajax/libs/plotly.js/${VERSION}/plotly.min.js"
@@ -105,8 +105,6 @@ public inline fun VisionOutput.plotly(
     return Plotly.plot(block)
 }
 
-
-//FIXME rework VisionTagConsumer toa a context
 context(rootConsumer: VisionTagConsumer<*>)
 public fun TagConsumer<*>.plot(
     config: PlotlyConfig = PlotlyConfig(),

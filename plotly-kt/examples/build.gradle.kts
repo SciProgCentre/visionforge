@@ -14,10 +14,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:dataframe:0.15.0")
 }
 
-kotlin {
-    jvmToolchain(21)
-}
-
 // A workaround for https://youtrack.jetbrains.com/issue/KT-44101
 
 val copyPlotlyResources = tasks.register("copyPlotlyResources", Copy::class) {

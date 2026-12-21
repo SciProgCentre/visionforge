@@ -13,9 +13,7 @@ import space.kscience.visionforge.html.VisionOutput
 
 @Serializable
 @SerialName("vision.markup")
-public class VisionOfMarkup(
-    public val format: String = COMMONMARK_FORMAT,
-) : AbstractVision() {
+public class VisionOfMarkup: AbstractVision() {
 
     //TODO add templates
 
@@ -23,8 +21,6 @@ public class VisionOfMarkup(
 
     public companion object {
         public val CONTENT_PROPERTY_KEY: Name = Name.of("content")
-        public const val COMMONMARK_FORMAT: String = "markdown.commonmark"
-        public const val GFM_FORMAT: String = "markdown.gfm"
     }
 }
 
@@ -43,9 +39,8 @@ internal val markupSerializersModule = SerializersModule {
  * Embed a dynamic markdown block in a vision
  */
 public inline fun VisionOutput.markdown(
-    format: String = VisionOfMarkup.COMMONMARK_FORMAT,
     block: VisionOfMarkup.() -> Unit,
 ): VisionOfMarkup {
     requirePlugin(MarkupPlugin)
-    return VisionOfMarkup(format).apply(block)
+    return VisionOfMarkup().apply(block)
 }

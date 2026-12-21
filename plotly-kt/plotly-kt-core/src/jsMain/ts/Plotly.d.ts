@@ -279,6 +279,7 @@ export interface Layout {
 	'yaxis.title': string;
 	ternary: {}; // TODO
 	geo: {}; // TODO
+	map: {}; // TODO
 	mapbox: {}; // TODO
 	radialaxis: Partial<Axis>;
 	angularaxis: {}; // TODO

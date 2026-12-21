@@ -21,6 +21,10 @@ pluginManagement {
     }
 }
 
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 dependencyResolutionManagement {
 
     val toolsVersion: String = providers.gradleProperty("toolsVersion").get()
@@ -35,6 +39,10 @@ dependencyResolutionManagement {
         create("spclibs") {
             from("space.kscience:version-catalog:$toolsVersion")
         }
+        create("kotlinWrappers") {
+            val wrappersVersion = "2026.12.3"
+            from("org.jetbrains.kotlin-wrappers:kotlin-wrappers-catalog:$wrappersVersion")
+        }
     }
 }
 
@@ -43,21 +51,23 @@ include(
     ":visionforge-compose-html",
     ":visionforge-compose-multiplatform",
     ":visionforge-solid",
+    ":visionforge-lwjgl",
     ":visionforge-threejs",
     ":visionforge-threejs:visionforge-threejs-server",
-    ":visionforge-gdml",
-    ":cern-root-loader",
+    ":visionforge-hep",
     ":visionforge-server",
 //    ":visionforge-plotly",
     ":visionforge-tables",
     ":visionforge-markdown",
     ":demo:solid-showcase",
+    ":demo:lwjgl-demo",
     ":demo:gdml",
     ":demo:muon-monitor",
     ":demo:sat-demo",
     ":demo:playground",
     ":demo:js-playground",
     ":demo:compose-desktop-demo",
+    ":demo:factory-demo",
     ":visionforge-jupyter",
     ":visionforge-jupyter:visionforge-jupyter-common",
     ":plotly-kt",

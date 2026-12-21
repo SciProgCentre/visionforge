@@ -27,7 +27,7 @@ public final class space/kscience/visionforge/markup/VisionOfMarkup : space/ksci
 	public final fun setContent (Ljava/lang/String;)V
 }
 
-public synthetic class space/kscience/visionforge/markup/VisionOfMarkup$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class space/kscience/visionforge/markup/VisionOfMarkup$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lspace/kscience/visionforge/markup/VisionOfMarkup$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;

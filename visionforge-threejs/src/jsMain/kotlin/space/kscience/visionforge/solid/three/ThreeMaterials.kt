@@ -1,5 +1,7 @@
 package space.kscience.visionforge.solid.three
 
+import space.kscience.dataforge.context.logger
+import space.kscience.dataforge.context.warn
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.plus
@@ -184,7 +186,13 @@ public fun Mesh.updateMaterialProperty(vision: Vision, propertyName: Name) {
                     inherited = true,
                 )?.double ?: 1.0
                 material.opacity = opacity
+                val transparencyBefore = material.transparent
                 material.transparent = opacity < 1.0
+
+                //require update if transparency changed
+                if(transparencyBefore != material.transparent){
+                    material.needsUpdate = true
+                }
             }
 
             SolidMaterial.MATERIAL_WIREFRAME_KEY -> {
@@ -194,9 +202,7 @@ public fun Mesh.updateMaterialProperty(vision: Vision, propertyName: Name) {
                 )?.boolean == true
             }
 
-            else -> console.warn("Unrecognized material property: $propertyName")
+            else -> vision.manager?.logger?.warn { "Unrecognized material property: $propertyName" }
         }
-
-        material.needsUpdate = true
     }
 }

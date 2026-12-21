@@ -8,21 +8,24 @@ import space.kscience.dataforge.meta.invoke
 import space.kscience.plotly.Plotly
 import space.kscience.plotly.layout
 import space.kscience.plotly.models.geo.LocationMode
-import space.kscience.plotly.models.geo.choroplethMapBox
+import space.kscience.plotly.models.geo.choroplethMap
 import space.kscience.plotly.models.geo.json.GeoJsonFeatureCollection
 import space.kscience.plotly.models.geo.json.combine
-import space.kscience.plotly.models.geo.openStreetMap
+import space.kscience.plotly.models.geo.map
+import space.kscience.plotly.models.geo.useCartoPositronMap
 import space.kscience.plotly.plot
 import space.kscience.visionforge.plotly.serveSinglePage
 import space.kscience.visionforge.server.openInBrowser
 import java.net.URI
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 suspend fun main() {
 
     //downloading GeoJson
     val geoJsonString =
-        URI("https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/4_kreise/4_niedrig.geo.json").toURL().readText()
+        URI("https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/4_kreise/4_niedrig.geo.json").toURL()
+            .readText()
 
 
     // Filtering GeoJson features and creating new feature set
@@ -32,19 +35,22 @@ suspend fun main() {
 
     val server = Plotly.serveSinglePage {
         plot {
-            choroplethMapBox {
-                geoJsonFeatures(features)
+            choroplethMap {
                 //Switch to geojson-id mode
                 locationmode = LocationMode.`geojson-id`
 
                 //Setup the background map
-                openStreetMap {
+                map {
+                    useCartoPositronMap()
                     center {
                         lat = 51.05
                         lon = 13.73
                     }
                     zoom = 7.0
                 }      // Set hover text to region names
+
+                geoJsonFeatures(features)
+
                 text.strings = features.map { it.getString("NAME_3")!! }
                 // Set displayed locations
                 locations.numbers = features.map { it.id!!.int }
@@ -52,7 +58,7 @@ suspend fun main() {
                 z.numbers = features.map { Random.nextDouble(1.0, 10.0) }
                 this@serveSinglePage.context.launch {
                     while (isActive) {
-                        delay(300)
+                        delay(300.milliseconds)
                         z.numbers = features.map { Random.nextDouble(1.0, 10.0) }
                     }
                 }

@@ -1,6 +1,7 @@
 plugins {
     id("space.kscience.gradle.mpp")
     alias(libs.plugins.kotlin.jupyter.api)
+    `maven-publish`
 }
 
 description = "Jupyter api artifact including all common modules"
@@ -28,7 +29,7 @@ kscience {
     }
 
     jvmMain {
-        api(projects.visionforgeGdml)
+        api(projects.visionforgeHep)
     }
 
     jsMain {

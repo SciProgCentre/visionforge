@@ -21,7 +21,7 @@ kscience {
     }
     dependencies {
         implementation(projects.visionforgeSolid)
-        implementation(projects.visionforgeGdml)
+        implementation(projects.visionforgeHep)
     }
 
     jsMain {

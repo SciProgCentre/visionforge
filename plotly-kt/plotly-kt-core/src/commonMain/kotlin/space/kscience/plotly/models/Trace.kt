@@ -36,39 +36,55 @@ public enum class TraceType {
     histogram2d,
     histogram2dcontour,
 
-    // Finance
+    // Finance & Performance
     @UnsupportedPlotlyAPI
     ohlc,
     candlestick,
 
-    @UnsupportedPlotlyAPI
     waterfall,
+    funnel,
+    funnelarea,
+    indicator,
+
+    // Hierarchical & Flow
+    sankey,
+    treemap,
+    sunburst,
+    icicle,
+
+    // Polar, Ternary & Specialized
+    scatterpolar,
+    scatterpolargl,
+    barpolar,
+    scatterternary,
+    scattersmith,
+
+    // Multi-dimensional
+    splom,
+    parcoords,
+    parcats,
 
     // 3D
     scatter3d,
-
     surface,
-
-    @UnsupportedPlotlyAPI
     mesh3d,
-
-    @UnsupportedPlotlyAPI
     cone,
-
-    @UnsupportedPlotlyAPI
     streamtube,
-
-    @UnsupportedPlotlyAPI
     volume,
-
-    @UnsupportedPlotlyAPI
     isosurface,
 
     // Maps
     scattergeo,
     choropleth,
+    @Deprecated("Use scattermap instead in Plotly 4", ReplaceWith("scattermap"))
     scattermapbox,
-    choroplethmapbox
+    @Deprecated("Use choroplethmap instead in Plotly 4", ReplaceWith("choroplethmap"))
+    choroplethmapbox,
+    @Deprecated("Use densitymap instead in Plotly 4", ReplaceWith("densitymap"))
+    densitymapbox,
+    scattermap,
+    choroplethmap,
+    densitymap
     // Specialized
 }
 
@@ -988,8 +1004,16 @@ public open class Trace : AbstractVision(), MutableMetaProvider, MetaRepr {
         values = array.map { Value.of(it) }
     }
 
+    public fun values(vararg values: Number) {
+        this.values = values.map { it.asValue() }
+    }
+
     public fun labels(array: Iterable<Any>) {
         labels = array.map { Value.of(it) }
+    }
+
+    public fun labels(vararg labels: String) {
+        this.labels = labels.map { it.asValue() }
     }
 
     public fun colorbar(block: ColorBar.() -> Unit) {

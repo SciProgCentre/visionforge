@@ -12,6 +12,7 @@ import space.kscience.visionforge.server.openInBrowser
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @OptIn(DelicateCoroutinesApi::class)
@@ -64,7 +65,7 @@ suspend fun main() {
         var time: Long = 0
 
         while (isActive) {
-            delay(10)
+            delay(10.milliseconds)
             time += 10
             sinTrace.y.numbers = x.map { sin(2.0 * PI * (it + time.toDouble() * freq)) }
             val cosAmp = cos(2.0 * PI * oscillationFreq * time)

@@ -30,10 +30,11 @@ package three.external.loaders
 import org.khronos.webgl.ArrayBuffer
 import org.w3c.xhr.XMLHttpRequest
 import three.core.BufferGeometry
+import kotlin.js.Json
 
 external class STLLoader {
 
-    var requestHeader: List<String>
+    var requestHeader: Json
 
     fun load(
         url: String,

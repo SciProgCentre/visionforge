@@ -7,9 +7,9 @@ import space.kscience.dataforge.meta.invoke
 import space.kscience.plotly.Plotly
 import space.kscience.plotly.layout
 import space.kscience.plotly.models.DragMode
-import space.kscience.plotly.models.geo.mapbox
-import space.kscience.plotly.models.geo.scattermapbox
-import space.kscience.plotly.models.geo.useOpenStreetMap
+import space.kscience.plotly.models.geo.map
+import space.kscience.plotly.models.geo.scattermap
+import space.kscience.plotly.models.geo.useCartoPositronMap
 import space.kscience.plotly.openInBrowser
 
 private val df = DataFrame.readCSV(
@@ -19,7 +19,7 @@ private val df = DataFrame.readCSV(
 //https://plotly.com/javascript/mapbox-layers/#openstreetmap-tiles-no-token-needed
 fun main() {
     val plot = Plotly.plot {
-        scattermapbox {
+        scattermap {
             text(df["Globvalue"])
             lon(df["Lon"])
             lat(df["Lat"])
@@ -30,11 +30,11 @@ fun main() {
         }
 
         layout {
-            title = "OpenStreetMap with markers"
+            title = "Map with markers"
             dragmode = DragMode.zoom
             //margin { r = 0; t= 0; b= 0; l= 0 }
-            mapbox {
-                useOpenStreetMap()
+            map {
+                useCartoPositronMap()
                 center {
                     lat = 38
                     lon = -90

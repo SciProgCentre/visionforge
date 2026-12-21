@@ -60,3 +60,8 @@ public inline fun Plot.heatmapGl(block: HeatmapGL.() -> Unit): HeatmapGL {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [HeatmapGL] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.heatmapgl(block: HeatmapGL.() -> Unit): HeatmapGL = heatmapGl(block)

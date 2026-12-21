@@ -17,24 +17,25 @@ import space.kscience.dataforge.names.plus
 import space.kscience.visionforge.Colors
 import space.kscience.visionforge.solid.Solid
 import space.kscience.visionforge.solid.specifications.*
-import three.WebGLRenderer
 import three.cameras.PerspectiveCamera
 import three.core.Object3D
 import three.core.Raycaster
 import three.external.controls.OrbitControls
 import three.external.controls.TrackballControls
 import three.geometries.EdgesGeometry
-import three.materials.Material
 import three.math.Box3
 import three.math.Plane
 import three.math.Vector2
 import three.math.Vector3
 import three.meshline.MeshLine
-import three.meshline.MeshLineMaterial
+import three.meshline.MeshLineNodeMaterial
 import three.meshline.isMeshLineMaterial
-import three.objects.LineSegments
+import three.objects.ClippingGroup
 import three.objects.Mesh
+import three.renderers.WebGPURenderer
+import three.renderers.WebGPURendererParams
 import three.scenes.Scene
+import kotlin.js.json
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -56,14 +57,15 @@ public class ThreeCanvas(
     private val raycaster = Raycaster()
     private val mousePosition: Vector2 = Vector2()
 
-    private val scene: Scene = Scene()
+    private val clippingGroup = ClippingGroup()
+    private val scene: Scene = Scene().apply { add(clippingGroup) }
 
 
     private fun buildCamera(spec: CameraScheme) = PerspectiveCamera(
-        spec.fov,
-        1.0,
-        spec.nearClip,
-        spec.farClip
+        fov = spec.fov,
+        aspect = 1.0,
+        near = spec.nearClip,
+        far = spec.farClip
     ).apply {
         translateX(spec.distance * sin(spec.zenith) * sin(spec.azimuth))
         translateY(spec.distance * cos(spec.zenith))
@@ -83,10 +85,8 @@ public class ThreeCanvas(
 
     private var picked: Object3D? = null
 
-    private val renderer = WebGLRenderer {
-        antialias = true
-    }.apply {
-        setClearColor(Colors.skyblue, 1)
+    private val renderer = WebGPURenderer(WebGPURendererParams(antialias = true)).apply {
+        setClearColor(options.backgroundColor, 1)
     }
 
     private val canvas = (renderer.domElement as HTMLCanvasElement).apply {
@@ -107,6 +107,7 @@ public class ThreeCanvas(
         canvas.width = width
         canvas.height = height
         renderer.setSize(width, height, false)
+        scene.resizeMeshLines(width, height)
         camera.aspect = width.toDouble() / height.toDouble()
         camera.updateProjectionMatrix()
     }
@@ -137,22 +138,28 @@ public class ThreeCanvas(
 
         addControls(canvas, options.controls)
 
-        renderer.setAnimationLoop {
-            val newPicked = pick()
+        val _ = renderer.init().then {
+            renderer.setAnimationLoop {
+                val newPicked = pick()
 
-            if (newPicked != null && picked !== newPicked) {
-                picked?.toggleHighlight(false, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL)
-                newPicked.toggleHighlight(true, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL)
-                picked = newPicked
+                if (newPicked != null && picked !== newPicked) {
+                    picked?.toggleHighlight(false, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL, options.highlightLineThickness)
+                    newPicked.toggleHighlight(true, HIGHLIGHT_NAME, HIGHLIGHT_MATERIAL, options.highlightLineThickness)
+                    picked = newPicked
+                }
+
+                renderer.render(scene, camera)
             }
-
-            renderer.render(scene, camera)
         }
 
         //Clipping planes
+        options.useProperty(Canvas3DOptions::backgroundColor) { backgroundColor ->
+            renderer.setClearColor(backgroundColor, 1)
+        }
+
         options.useProperty(Canvas3DOptions::clipping) { clipping: PointScheme ->
             if (clipping.meta.isEmpty()) {
-                renderer.clippingPlanes = emptyArray()
+                clippingGroup.clippingPlanes = emptyArray()
             } else {
                 boundingBox?.let { boundingBox ->
                     val xClippingPlane = clipping.x?.let {
@@ -168,7 +175,7 @@ public class ThreeCanvas(
                         val absoluteValue = boundingBox.min.z + (boundingBox.max.z - boundingBox.min.z) * it
                         Plane(Vector3(0.0, 0.0, -1.0), absoluteValue)
                     }
-                    renderer.clippingPlanes =
+                    clippingGroup.clippingPlanes =
                         listOfNotNull(xClippingPlane, yClippingPlane, zClippingPlane).toTypedArray()
                 }
             }
@@ -213,23 +220,6 @@ public class ThreeCanvas(
         }
     }
 
-//    private fun buildLight(spec: AmbientLightScheme?): info.laht.threekt.lights.Light = when (spec?.type) {
-//        AmbientLightScheme.Type.POINT -> PointLight().apply {
-//            position.x = spec.position.x ?: 0.0
-//            position.y = spec.position.y ?: 0.0
-//            position.z = spec.position.z ?: 0.0
-//        }
-//        else -> AmbientLight().apply {
-//
-//        }
-//    }.apply {
-//        this.color = spec?.color?.threeColor() ?: Color(0x404040)
-//
-//        spec?.intensity?.coerceIn(0.0, 1.0)?.let {
-//            this.intensity = it
-//        }
-//    }
-
     private fun addControls(element: Node, controls: Canvas3DUIScheme) {
         when (controls.meta["type"].string) {
             "trackball" -> TrackballControls(camera, element)
@@ -238,22 +228,25 @@ public class ThreeCanvas(
     }
 
     public fun clear() {
-        scene.children.find { it.name == "@root" }?.let {
-            scene.remove(it)
+        root?.let {
+            clippingGroup.remove(it)
+            it.dispose()
         }
+        root = null
     }
 
     public fun render(vision: Solid) {
         if (root != null) {
             three.logger.info { "Replacing root node in three canvas" }
-            scene.findChild(Name.of("@root"))?.let { scene.remove(it) }
+            root?.let { clippingGroup.remove(it) }
             root?.dispose()
         }
         three.context.launch {
             val object3D = three.buildObject3D(vision)
 
             object3D.name = "@root"
-            scene.add(object3D)
+            object3D.resizeMeshLines(canvas.width, canvas.height)
+            clippingGroup.add(object3D)
             root = object3D
         }
     }
@@ -266,30 +259,32 @@ public class ThreeCanvas(
     private fun Object3D.toggleHighlight(
         highlight: Boolean,
         edgesName: String,
-        material: Material,
+        material: MeshLineNodeMaterial,
+        lineWidth: Double,
     ) {
 
         if (userData[DO_NOT_HIGHLIGHT_TAG] == true) {
             return
         }
 
-        if (isMesh(this)) {
-            val highlightMesh = getObjectByName(edgesName) ?: if (isMeshLineMaterial(material)) {
-                Mesh(
-                    MeshLine(EdgesGeometry(geometry)),
-                    material
-                )
-            } else {
-                LineSegments(EdgesGeometry(geometry), material)
-            }.also {
-                it.name = edgesName
-                add(it)
-            }
+        if (this.isMesh()) {
+            val mesh = takeIfMesh() ?: return
+            if (mesh.material.isMeshLineMaterial()) return
+            val highlightMesh = getObjectByName(edgesName) as? MeshLine ?: run {
+                val edgeGeometry = EdgesGeometry(mesh.geometry)
+                val edgeLine = createEdgeMeshLine(edgeGeometry, lineWidth, material.color.value)
+                edgeGeometry.dispose()
+                edgeLine?.also {
+                    it.name = edgesName
+                    it.resize(canvas.width, canvas.height)
+                    add(it)
+                }
+            } ?: return
             highlightMesh.visible = highlight
         } else {
             //ignore service objects if they are not statics
             children.filter { it.name.startsWith("@static") || !it.name.startsWith("@") }.forEach {
-                it.toggleHighlight(highlight, edgesName, material)
+                it.toggleHighlight(highlight, edgesName, material, lineWidth)
             }
         }
     }
@@ -299,42 +294,24 @@ public class ThreeCanvas(
      */
     public fun select(name: Name?) {
         if (name == null) {
-            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL)
+            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, options.highlightLineThickness)
             selected = null
             return
         }
         val obj = root?.findChild(name)
         if (obj != null && selected != obj) {
-            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL)
-            obj.toggleHighlight(true, SELECT_NAME, SELECTED_MATERIAL)
+            selected?.toggleHighlight(false, SELECT_NAME, SELECTED_MATERIAL, options.highlightLineThickness)
+            obj.toggleHighlight(true, SELECT_NAME, SELECTED_MATERIAL, options.highlightLineThickness)
             selected = obj
         }
     }
 
     public companion object {
-        public val SELECTED_MATERIAL: MeshLineMaterial = MeshLineMaterial().apply {
-            color.set(Colors.ivory)
-            lineWidth = 2f
-            cached = true
-        }
+        public val SELECTED_MATERIAL: MeshLineNodeMaterial =
+            MeshLineNodeMaterial(json("color" to Colors.ivory))
 
-        public val HIGHLIGHT_MATERIAL: MeshLineMaterial = MeshLineMaterial().apply {
-            color.set(Colors.blue)
-            lineWidth = 1f
-            cached = true
-        }
-//
-//        public val SELECTED_MATERIAL: LineBasicMaterial = LineBasicMaterial().apply {
-//            color.set(Colors.ivory)
-//            cached = true
-//        }
-//
-//        public val HIGHLIGHT_MATERIAL: LineBasicMaterial = LineBasicMaterial().apply {
-//            color.set(Colors.blue)
-//            cached = true
-//        }
-
-
+        public val HIGHLIGHT_MATERIAL: MeshLineNodeMaterial =
+            MeshLineNodeMaterial(json("color" to Colors.blue))
         public const val DO_NOT_HIGHLIGHT_TAG: String = "doNotHighlight"
         private const val HIGHLIGHT_NAME = "@highlight"
         private const val SELECT_NAME = "@select"

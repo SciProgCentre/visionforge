@@ -2,6 +2,7 @@ plugins {
     id("space.kscience.gradle.mpp")
     alias(spclibs.plugins.compose.compiler)
     alias(spclibs.plugins.compose.jb)
+    `maven-publish`
 }
 
 kotlin {
@@ -9,8 +10,18 @@ kotlin {
 }
 
 kscience {
-    js {
-        binaries.library()
+    js{
+        browser {
+            commonWebpackConfig{
+                cssSupport{
+                    enabled = true
+                }
+                scssSupport{
+                    enabled = true
+                }
+                sourceMaps = true
+            }
+        }
     }
 
     commonMain {
@@ -19,14 +30,12 @@ kscience {
 
     jsMain {
         api(projects.visionforgeComposeHtml)
-        api("org.jetbrains.kotlin-wrappers:kotlin-js")
-        api("io.github.vinceglb:filekit-core:0.14.2")
-//        api(npm("file-saver", "2.0.5"))
-//        api(npm("@types/file-saver", "2.0.7"))
-        implementation(npm("three", "0.173.0"))
-        implementation(npm("@types/three", "0.173.0"))
-        implementation(npm("three-csg-ts", "3.2.0"))
-        implementation(npm("meshline", "3.3.1"))
+        api(kotlinWrappers.js)
+        api("io.github.vinceglb:filekit-core:0.17.1")
+        npm("three", "0.187.0")
+        npm("@types/three", "0.187.0")
+        npm("three-csg-ts", "3.2.0")
+        npm("makio-meshline", "1.4.0")
     }
 }
 

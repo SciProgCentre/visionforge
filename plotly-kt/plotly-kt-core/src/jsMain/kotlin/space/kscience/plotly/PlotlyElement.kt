@@ -13,7 +13,10 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromDynamic
 import kotlinx.serialization.json.encodeToDynamic
-import org.w3c.dom.*
+import org.w3c.dom.Element
+import org.w3c.dom.HTMLElement
+import org.w3c.dom.MutationObserver
+import org.w3c.dom.MutationRecord
 import org.w3c.dom.events.MouseEvent
 import space.kscience.dataforge.meta.MetaRepr
 import space.kscience.dataforge.meta.MetaSerializer
@@ -89,7 +92,8 @@ public fun Element.plot(
         if (records.firstOrNull()?.removedNodes?.length != 0) {
             listenJob.cancel()
         }
-    }.observe(this, MutationObserverInit(childList = true, attributes = false))
+    }.observe(this, js("({ childList: true, attributes: false})"))
+    // FIXME workaround for https://youtrack.jetbrains.com/issue/KT-16305
 }
 
 @Deprecated("Change arguments positions", ReplaceWith("plot(plotlyConfig, plot)"))
@@ -146,8 +150,12 @@ public fun PlotlyElement.on(eventType: PlotlyEventListenerType, block: MouseEven
             PlotlyEventPoint(
                 curveNumber = it.curveNumber as Int,
                 pointNumber = it.pointNumber as? Int,
-                x = Value.of(it.x),
-                y = Value.of(it.y),
+                pointIndex = it.pointIndex as? Int,
+                x = it.x?.let { v -> Value.of(v) },
+                y = it.y?.let { v -> Value.of(v) },
+                z = it.z?.let { v -> Value.of(v) },
+                lat = it.lat?.let { v -> Value.of(v) },
+                lon = it.lon?.let { v -> Value.of(v) },
                 data = Json.decodeFromDynamic(it.data)
             )
         })

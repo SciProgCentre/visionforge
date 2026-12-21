@@ -9,6 +9,7 @@ import three.core.Object3D
 import three.external.controls.OrbitControls
 import three.materials.Material
 import three.math.Vector3
+import three.meshline.MeshLine
 import three.objects.Mesh
 import three.textures.Texture
 import kotlin.contracts.contract
@@ -20,6 +21,7 @@ internal fun Any.dispose() {
     when (this) {
         is BufferGeometry -> dispose()
         is Material -> dispose()
+        is MeshLine -> dispose()
         is Mesh -> {
             geometry.dispose()
             material.dispose()
@@ -32,11 +34,11 @@ internal fun Any.dispose() {
 public fun Layers.check(layer: Int): Boolean = (mask shr (layer) and 0x00000001) > 0
 
 
-internal fun isMesh(object3D: Object3D): Boolean{
+internal fun Object3D.isMesh(): Boolean{
     contract {
-        returns(true) implies (object3D is Mesh)
+        returns(true) implies (this@isMesh is Mesh)
     }
-    return object3D.asDynamic().isMesh as? Boolean ?: false
+    return asDynamic().isMesh as? Boolean ?: false
 }
 
 internal fun Object3D.takeIfMesh(): Mesh? {

@@ -11,11 +11,9 @@ public abstract class GeoTrace : Trace() {
     public val locations: TraceValues by axis
 
     /**
-     *
      * Sets optional GeoJSON data associated with this trace. If not given, the features on the base map are used.
      * It can be set as a valid GeoJSON object or as a URL string. Note that we only accept GeoJSONs of type
      * "FeatureCollection" or "Feature" with geometries of type "Polygon" or "MultiPolygon".
-     * TODO replace by typed wrapper
      */
     public var geojson: Meta? by node()
 

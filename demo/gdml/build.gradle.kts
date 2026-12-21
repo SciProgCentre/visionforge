@@ -24,7 +24,7 @@ kscience {
     }
     dependencies {
         implementation(projects.visionforgeSolid)
-        implementation(projects.visionforgeGdml)
+        implementation(projects.visionforgeHep)
     }
 //    jvmMain {
 ////                implementation(project(":visionforge-fx"))

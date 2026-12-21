@@ -3,6 +3,7 @@ package space.kscience.visionforge.solid.demo
 import kotlinx.coroutines.*
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.invoke
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.names.Name
 import space.kscience.kmath.geometry.euclidean3d.Float32Vector3D
 import space.kscience.kmath.geometry.euclidean3d.Float64Space3D

@@ -1,10 +1,7 @@
 package space.kscience.visionforge.solid
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import space.kscience.dataforge.meta.getValue
-import space.kscience.dataforge.meta.int
-import space.kscience.dataforge.meta.set
-import space.kscience.dataforge.meta.string
+import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.names.Name
 import space.kscience.visionforge.readProperty
 import space.kscience.visionforge.styles
@@ -58,8 +55,10 @@ class SolidPropertyTest {
                 "test" put 22
             }
             solidGroup {
-                box = box(100, 100, 100) {
-                    useStyle("testStyle")
+                solidGroup {
+                    box = box(100, 100, 100) {
+                        useStyle("testStyle")
+                    }
                 }
             }
         }

@@ -173,3 +173,8 @@ public inline fun Plot.scatterGl(block: ScatterGL.() -> Unit): ScatterGL {
     traces(trace)
     return trace
 }
+
+/**
+ * Adds a [ScatterGL] trace to the plot (lowercase alias).
+ */
+public inline fun Plot.scattergl(block: ScatterGL.() -> Unit): ScatterGL = scatterGl(block)

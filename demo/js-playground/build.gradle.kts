@@ -4,32 +4,30 @@ plugins {
     alias(spclibs.plugins.compose.jb)
 }
 
-kscience {
-    useCoroutines()
-}
-
 kotlin {
     explicitApi = null
+}
+
+kscience {
+    useCoroutines()
     js {
         browser {
             binaries.executable()
-            commonWebpackConfig{
-                cssSupport{
+            commonWebpackConfig {
+                cssSupport {
                     enabled = true
                 }
-                scssSupport{
+                scssSupport {
                     enabled = true
                 }
                 sourceMaps = true
             }
         }
     }
-}
 
-kscience {
     dependencies {
         implementation(projects.plotlyKt.plotlyKtCore)
-        implementation(projects.visionforge.visionforgeGdml)
+        implementation(projects.visionforge.visionforgeHep)
         implementation(projects.visionforge.visionforgeMarkdown)
         implementation(projects.visionforge.visionforgeThreejs)
     }

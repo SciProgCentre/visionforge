@@ -1,8 +1,8 @@
 package space.kscience.visionforge
 
 import kotlinx.coroutines.flow.Flow
+import space.kscience.dataforge.context.debug
 import space.kscience.dataforge.context.logger
-import space.kscience.dataforge.context.warn
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.meta.descriptors.Described
 import space.kscience.dataforge.meta.descriptors.MetaDescriptor
@@ -16,7 +16,6 @@ import space.kscience.dataforge.provider.Provider
 import space.kscience.visionforge.SimpleVisionGroup.Companion.updateProperties
 import space.kscience.visionforge.Vision.Companion.STYLESHEET_KEY
 import space.kscience.visionforge.Vision.Companion.TYPE
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
@@ -48,7 +47,13 @@ public interface Vision : Described, Provider {
      * Receive and process a generic [VisionEvent].
      */
     public suspend fun receiveEvent(event: VisionEvent) {
-        manager?.logger?.warn { "Undispatched event: $event" }
+        when (event) {
+            is VisionChangedEvent -> {
+                //ignore change notifications
+            }
+
+            else -> manager?.logger?.debug { "Undispatched event: $event" }
+        }
     }
 
     /**
@@ -87,7 +92,6 @@ public interface Vision : Described, Provider {
 
         public val VISIBLE_KEY: Name = Name.of("visible")
 
-        @OptIn(ExperimentalUuidApi::class)
         public fun randomId(): String = Uuid.random().toHexString()
     }
 }
@@ -116,14 +120,18 @@ public interface MutableVision : Vision {
      * Receive and process a generic [VisionEvent].
      */
     override suspend fun receiveEvent(event: VisionEvent) {
-        if (event is VisionChange) {
-            if (event.children?.isNotEmpty() == true) {
-                error("Received vision group change event, but $this Vision does not handle children changes")
+        when (event) {
+            is VisionChange -> {
+                if (event.children?.isNotEmpty() == true) {
+                    error("Received vision group change event, but $this Vision does not handle children changes")
+                }
+                event.properties?.let {
+                    updateProperties(it, Name.EMPTY)
+                }
             }
-            event.properties?.let {
-                updateProperties(it, Name.EMPTY)
-            }
-        } else super.receiveEvent(event)
+
+            else -> super.receiveEvent(event)
+        }
     }
 
     public fun mutableProperty(
@@ -200,7 +208,6 @@ public fun MutableVision.useStyle(styleName: String) {
  */
 public fun Vision.getStyle(name: String): Meta? =
     readProperty(STYLESHEET_KEY + name, inherited = true, useStyles = false)
-//properties[STYLESHEET_KEY + name] ?: parent?.getStyle(name)
 
 /**
  * Resolve a property from all styles
@@ -208,8 +215,8 @@ public fun Vision.getStyle(name: String): Meta? =
 public fun Vision.getStyleProperty(name: Name): Meta? = styles.firstNotNullOfOrNull { getStyle(it)?.get(name) }
 
 /**
- * Resolve an item in all style layers
+ * Resolve an item in all style layers and return an ordered list of pairs (style name, style item)
  */
-public fun Vision.getStyleNodes(name: Name): List<Meta> = styles.mapNotNull {
-    getStyle(it)?.get(name)
+public fun Vision.getStyleNodes(name: Name): List<Pair<String, Meta>> = styles.mapNotNull { style ->
+    getStyle(style)?.get(name)?.let { style to it }
 }

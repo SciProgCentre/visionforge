@@ -31,7 +31,6 @@ kscience {
 
     commonMain {
         implementation(projects.visionforgeSolid)
-        implementation(projects.visionforgeComposeHtml)
     }
     jvmMain {
         implementation("org.apache.commons:commons-math3:3.6.1")
@@ -39,12 +38,20 @@ kscience {
         implementation("io.ktor:ktor-server-content-negotiation")
         implementation("io.ktor:ktor-serialization-kotlinx-json")
         implementation(spclibs.logback.classic)
+
+        //required for compose plugin
+        implementation(libs.compose.runtime)
     }
     jsMain {
         implementation(projects.visionforgeThreejs)
+        implementation(projects.visionforgeComposeHtml)
     }
 }
 
 kotlin {
     explicitApi = null
+}
+
+tasks.withType<AbstractArchiveTask> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

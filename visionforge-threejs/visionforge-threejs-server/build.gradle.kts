@@ -1,8 +1,9 @@
 
 plugins {
     id("space.kscience.gradle.mpp")
-    alias(spclibs.plugins.compose.compiler)
-    alias(spclibs.plugins.compose.jb)
+    `maven-publish`
+//    alias(spclibs.plugins.compose.compiler)
+//    alias(spclibs.plugins.compose.jb)
 }
 
 kscience {
@@ -22,7 +23,6 @@ kscience {
 
     commonMain {
         api(projects.visionforgeSolid)
-        api(projects.visionforgeComposeHtml)
     }
 
     jvmMain {
@@ -31,6 +31,7 @@ kscience {
 
     jsMain {
         api(projects.visionforgeThreejs)
+        api(projects.visionforgeComposeHtml)
 //        compileOnly(npm("webpack-bundle-analyzer", "4.5.0"))
     }
 }
