@@ -20,7 +20,7 @@ kscience {
         implementation(libs.turbine)
     }
     jsMain {
-        api("org.jetbrains.kotlin-wrappers:kotlin-js")
+      //  api("org.jetbrains.kotlin-wrappers:kotlin-js")
     }
     useSerialization {
         json()

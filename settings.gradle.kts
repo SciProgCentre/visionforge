@@ -39,6 +39,10 @@ dependencyResolutionManagement {
         create("spclibs") {
             from("space.kscience:version-catalog:$toolsVersion")
         }
+        create("kotlinWrappers") {
+            val wrappersVersion = "2026.12.3"
+            from("org.jetbrains.kotlin-wrappers:kotlin-wrappers-catalog:$wrappersVersion")
+        }
     }
 }
 

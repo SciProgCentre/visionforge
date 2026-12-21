@@ -1,6 +1,6 @@
 [versions]
 
-dataforge = "0.13.0"
+dataforge = "0.13.1"
 compose = "1.13.0"
 bootstrap-compose = "0.5.0"
 kmath = "0.6.0"

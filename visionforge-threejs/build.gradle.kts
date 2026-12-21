@@ -30,6 +30,7 @@ kscience {
 
     jsMain {
         api(projects.visionforgeComposeHtml)
+        api(kotlinWrappers.js)
         api("io.github.vinceglb:filekit-core:0.17.1")
         npm("three", "0.187.0")
         npm("@types/three", "0.187.0")

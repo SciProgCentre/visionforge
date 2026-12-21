@@ -1,10 +1,7 @@
 package space.kscience.plotly
 
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.jsonObject
-import space.kscience.dataforge.meta.ListValue
-import space.kscience.dataforge.meta.ObservableMutableMeta
-import space.kscience.dataforge.meta.put
+import kotlinx.serialization.json.*
+import space.kscience.dataforge.meta.*
 import space.kscience.plotly.models.*
 import space.kscience.plotly.models.geo.*
 import space.kscience.plotly.models.plots3d.*
@@ -21,6 +18,37 @@ import kotlin.test.assertTrue
 
 
 class PlotSerializationTest {
+
+    @Test
+    fun jsonArrayToMetaConversion() {
+        val jsonArray = buildJsonArray {
+            addJsonArray {
+                add(1); add(2); add(3)
+            }
+            addJsonArray {
+                add(4); add(5); add(6)
+            }
+            addJsonArray {
+                add(7); add(8); add(9)
+            }
+        }
+
+        assertEquals(jsonArray, jsonArray.toMeta().toJson())
+
+
+        val jsonWithChild = buildJsonObject {
+            put("child", jsonArray)
+        }
+
+        assertEquals(jsonWithChild, jsonWithChild.toMeta().toJson())
+
+        val jsonArrayWithArray = buildJsonArray {
+            add(jsonArray)
+        }
+
+        assertEquals(jsonArrayWithArray, jsonArrayWithArray.toMeta().toJson())
+    }
+
     @Test
     fun deserialization() {
         val meta = ObservableMutableMeta {

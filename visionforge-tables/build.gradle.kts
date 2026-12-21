@@ -27,7 +27,7 @@ kscience {
         api(libs.dataforge.tables)
     }
     jsMain {
-        api("org.jetbrains.kotlin-wrappers:kotlin-js")
+        api(kotlinWrappers.js)
         npm("tabulator-tables", "6.3.1")
     }
 }
