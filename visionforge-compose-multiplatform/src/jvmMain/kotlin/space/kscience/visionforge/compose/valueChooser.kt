@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
+import kotlinx.coroutines.flow.collectLatest
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.meta.descriptors.MetaDescriptor
 import space.kscience.dataforge.meta.descriptors.allowedValues
@@ -38,13 +40,15 @@ public fun StringValueChooser(
     value: Value?,
     onValueChange: (Value?) -> Unit,
 ) {
-    var text by remember(value, descriptor) { mutableStateOf(value?.string ?: descriptor?.defaultValue?.string ?: "") }
+    val state = rememberTextFieldState(value?.string ?: "")
+
+    LaunchedEffect(value, descriptor) {
+        snapshotFlow { state.text.toString() }.collectLatest { newValue ->
+            newValue.toDoubleOrNull()?.let { onValueChange(it.asValue()) }
+        }
+    }
     TextField(
-        value = text,
-        onValueChange = {
-            text = it
-            onValueChange(it.asValue())
-        },
+        state = state,
         modifier = Modifier.fillMaxWidth()
     )
 }
@@ -86,17 +90,22 @@ public fun NumberValueChooser(
     value: Value?,
     onValueChange: (Value?) -> Unit,
 ) {
-    var text by remember(value, descriptor) { mutableStateOf(value?.string ?: descriptor?.defaultValue?.string ?: "") }
+    val state = rememberTextFieldState(value?.string ?: descriptor?.defaultValue?.string ?: "")
+
+    LaunchedEffect(value, descriptor) {
+        snapshotFlow { state.text.toString() }.collectLatest { newValue ->
+            newValue.toDoubleOrNull()?.let { onValueChange(it.asValue()) }
+        }
+    }
 
     TextField(
-        value = text,
-        onValueChange = { newValue ->
-            text = newValue
-            newValue.toDoubleOrNull()?.let { onValueChange(it.asValue()) }
-        },
-        isError = text.isNotEmpty() && text.toDoubleOrNull() == null,
+        state = state,
+        isError = state.text.toString().toDoubleOrNull() != null,
         modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+        outputTransformation = OutputTransformation {
+
+        }
     )
 }
 
@@ -110,9 +119,7 @@ public fun ComboValueChooser(
     onValueChange: (Value?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var selected by remember(value, descriptor) {
-        mutableStateOf(value?.string ?: descriptor?.defaultValue?.string ?: "")
-    }
+    val selected = rememberTextFieldState(value?.string ?: "")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -122,11 +129,9 @@ public fun ComboValueChooser(
         modifier = Modifier.fillMaxWidth()
     ) {
         TextField(
-            value = selected,
-            onValueChange = {},
+            state = selected,
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.fillMaxWidth(),
         )
 
         ExposedDropdownMenu(
@@ -136,9 +141,9 @@ public fun ComboValueChooser(
             descriptor?.allowedValues?.forEach { item: Value ->
                 DropdownMenuItem(
                     onClick = {
-                        selected = item.string
+                        selected.setTextAndPlaceCursorAtEnd(item.string)
                         expanded = false
-                        onValueChange(item)
+                        onValueChange(selected.text.toString().asValue())
                     }
                 ) {
                     Text(item.string)
